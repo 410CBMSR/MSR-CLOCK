@@ -181,6 +181,14 @@ textarea{width:100%;height:110px;padding:8px 10px}
   </div>
  </section>
  <section class="tp" id="t-im">
+  <div class="card" id="syncc"><h4>Live Sync</h4>
+   <p class="sub">Connect this device to your Firebase database so every screen shares one schedule and one set of settings. Use the same URL and room name on every device. Anyone with the room name can read and edit it, so keep it private.</p>
+   <div class="row"><input id="fbu" placeholder="Database URL (from the Data tab in Firebase)" style="flex:1 1 320px"></div>
+   <div class="row"><input id="fbr" placeholder="Room name (6+ letters or numbers)" style="flex:1 1 220px"><button id="fbg">Make one up</button></div>
+   <div class="row"><button id="fbs">Save and connect</button><button id="fbx">Disconnect</button></div>
+   <div class="ims" id="fbm"></div>
+   <div class="row"><input id="fbl" readonly placeholder="A link for your other devices appears here once connected" style="flex:1 1 320px"><button id="fbc">Copy link</button></div>
+  </div>
   <div class="card"><h4>1 &middot; Event Schedule</h4>
    <p class="sub">The supplementary regulations PDF. Only the dated timetable rows are used, not the paragraphs before them.</p>
    <input type="file" id="f1" accept=".pdf,.txt"><div class="ims" id="ims1"></div>
@@ -235,7 +243,7 @@ const CFG={url:'',room:''};let MODE='local';
 const fix=d=>{if(d&&typeof d==='object'&&d.src&&!d.items)d.items=[];return d};
 function mkDb(listen,write){return{collection:n=>({onSnapshot:(cb,er)=>listen(n,t=>cb({docs:Object.entries(t||{}).map(([id,d])=>({id,data:()=>fix(d)})),size:Object.keys(t||{}).length}),er)}),doc:p=>({set:v=>write(p,v),delete:()=>write(p,null),onSnapshot:(cb,er)=>listen(p,t=>cb({exists:t!=null,data:()=>t}),er)})}}
 function mkBackend(){const QS=new URLSearchParams(location.search);let S={};try{if(QS.get('db')&&QS.get('room'))localStorage.setItem('msrfb',JSON.stringify({url:QS.get('db'),room:QS.get('room')}));S=JSON.parse(localStorage.getItem('msrfb')||'{}')}catch(e){}
- const u=(CFG.url||S.url||'').replace(/\/+$/,''),r=CFG.room||S.room||'';
+ const u=(S.url||CFG.url||'').replace(/\/+$/,''),r=S.room||CFG.room||'';
  if(/^https:\/\/[\w.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(u)&&/^[\w-]{6,}$/.test(r)){MODE='fb';const B=u+'/rooms/'+r;
   return mkDb((p,cb,er)=>{let T=null;const ck='msrc/'+p,fire=()=>{cb(T);try{localStorage.setItem(ck,JSON.stringify(T))}catch(e){}};
     try{T=JSON.parse(localStorage.getItem(ck));if(T)cb(T)}catch(e){}
@@ -251,7 +259,7 @@ let db=null,docs={},all=[],curDay='',P=loadP(),Q={};
 function loadP(){try{const p=JSON.parse(localStorage.getItem('msrclk'));if(p&&p.p&&p.p[p.cur])return p}catch(e){}return{cur:'Default',p:{Default:{h:[]}}}}
 function saveP(){try{localStorage.setItem('msrclk',JSON.stringify(P))}catch(e){}}
 const hid=()=>new Set(P.p[P.cur].h);
-const st=s=>{const e=$('#st');e.textContent=s;e.className=/fail|error|slow|nothing|could not|too large/i.test(s)?'warn':''};
+const st=s=>{const e=$('#st');e.textContent=s;e.className=/fail|error|slow|nothing|could not|too large|not synced/i.test(s)?'warn':''};
 function vis(i){const h=hid();return i.src==='t'?!h.has(i.k==='meal'?'Meals':'Travel'):i.cat.split(' & ').some(c=>!h.has(c))}
 function rebuild(){all=[];for(const[id,d]of Object.entries(docs))for(const it of d.items||[])all.push({...it,src:d.src,date:d.date,doc:id,a:ts(d.date,it.s),b:it.e?ts(d.date,it.e):0});all.sort((x,y)=>x.a-y.a)}
 const hmm=ms=>{const m=Math.max(0,Math.ceil(ms/60000));return pad(m/60|0)+':'+pad(m%60)};
@@ -284,7 +292,7 @@ function rPn(){if($('#pn').hidden)return;const h=hid(),at=[...new Set(all.filter
 $('#t-vw').onchange=e=>{const a=e.target.dataset.a;if(!a)return;const s=hid();e.target.checked?s.delete(a):s.add(a);P.p[P.cur].h=[...s];saveP();rPn();tick()};
 $('#fa').onclick=()=>{P.p[P.cur].h=[...hid()].filter(x=>x==='Travel'||x==='Meals');saveP();rPn();tick()};
 $('#fn').onclick=()=>{const o=hid();P.p[P.cur].h=[...new Set(all.flatMap(i=>i.src==='s'?i.cat.split(' & '):[]))].concat(['Travel','Meals'].filter(x=>o.has(x)));saveP();rPn();tick()};
-let TAB='tm';function showTab(t){TAB=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.tp').forEach(p=>p.classList.toggle('on',p.id==='t-'+t));$('#pn').scrollTop=0;if(t==='lk')rTh();rPn()}
+let TAB='tm';function showTab(t){TAB=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.tp').forEach(p=>p.classList.toggle('on',p.id==='t-'+t));$('#pn').scrollTop=0;if(t==='lk')rTh();if(t==='im')fbFill();rPn()}
 $('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.t)};
 $('#pf').onchange=e=>{P.cur=e.target.value;saveP();rPn();tick()};
 $('#addp').onclick=()=>{const n=$('#npn').value.trim();if(!n)return;P.p[n]=P.p[n]||{h:[]};P.cur=n;$('#npn').value='';saveP();rPn();tick()};
@@ -337,6 +345,21 @@ $('#rz').onclick=()=>saveTh(t=>{t.z={...DZ}});
 $('#ans').onchange=e=>{const v=e.target.value;saveTh(t=>{t.an=v})};
 $('#tzs').onchange=e=>{const v=e.target.value;saveTh(t=>{t.tz=v})};
 {const fset=(r,v)=>saveTh(t=>{t.f[r]=v});for(const[r,sel,inp]of[['n','#fnn','#fnc'],['t','#fnt','#ftc']]){$(sel).onchange=e=>{const v=e.target.value;if(v==='custom'){$(inp).hidden=false;$(inp).focus();fset(r,'custom:'+$(inp).value)}else fset(r,v)};$(inp).onchange=e=>fset(r,'custom:'+e.target.value)}}
+function fbLoad(){try{return JSON.parse(localStorage.getItem('msrfb')||'{}')}catch(e){return{}}}
+function fbFill(){const S=fbLoad(),u=S.url||CFG.url||'',r=S.room||CFG.room||'';$('#fbu').value=u;$('#fbr').value=r;$('#fbl').value=u&&r?location.origin+location.pathname+'?db='+encodeURIComponent(u)+'&room='+encodeURIComponent(r):'';$('#fbm').textContent=MODE==='fb'?'Connected to room '+r+'.':'Not connected: this device is working on its own.'}
+$('#fbg').onclick=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789',v=crypto.getRandomValues(new Uint8Array(12));$('#fbr').value='msr-'+[...v].map(x=>a[x%a.length]).join('')};
+$('#fbs').onclick=async()=>{const u=$('#fbu').value.trim().replace(/\/+$/,''),r=$('#fbr').value.trim(),m=$('#fbm');
+ if(!/^https:\/\/[\w.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(u)){m.textContent='That is not a Firebase Realtime Database URL. It starts with https:// and ends in firebasedatabase.app or firebaseio.com. Copy it from the Data tab of Realtime Database, not from the browser address bar.';return}
+ if(!/^[\w-]{6,}$/.test(r)){m.textContent='The room name needs 6 or more letters, numbers, - or _ (no spaces).';return}
+ m.textContent='Testing the connection…';
+ try{const x=await fetch(u+'/rooms/'+r+'/.json?shallow=true');
+  if(x.status===401||x.status===403){m.textContent='Firebase refused access (HTTP '+x.status+'). Open the Rules tab in Firebase, paste in the contents of database.rules.json and click Publish.';return}
+  if(!x.ok){m.textContent='Firebase answered HTTP '+x.status+'. Check the database URL is exactly as shown on the Data tab.';return}}
+ catch(e){m.textContent='Could not reach that address. Check the URL and this device’s internet connection.';return}
+ try{localStorage.setItem('msrfb',JSON.stringify({url:u,room:r}))}catch(e){m.textContent='This browser would not save the settings (private mode?).';return}
+ m.textContent='Connected. Reloading…';setTimeout(()=>location.reload(),600)};
+$('#fbx').onclick=()=>{try{localStorage.removeItem('msrfb')}catch(e){}location.reload()};
+$('#fbc').onclick=async()=>{const i=$('#fbl');if(!i.value)return;i.select();try{await navigator.clipboard.writeText(i.value);$('#fbm').textContent='Link copied. Open it on each other device.'}catch(e){$('#fbm').textContent='Select the link and copy it by hand.'}};
 $('#cols').oninput=e=>{const k=e.target.dataset.k;if(k)document.documentElement.style.setProperty('--'+k,e.target.value)};
 $('#cols').onchange=e=>{const k=e.target.dataset.k,v=e.target.value;if(k)saveTh(t=>{t.c[k]=v})};
 $('#lgon').onchange=e=>{const v=e.target.checked;saveTh(t=>{t.on=v})};
@@ -362,7 +385,7 @@ $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():d
 (async()=>{db=mkBackend();
  if(!db){st('Local only – sync unavailable');return}
  const t=setTimeout(()=>st('Sync is slow…'),10000);
- db.collection('days').onSnapshot(s=>{clearTimeout(t);docs={};s.docs.forEach(d=>docs[d.id]=d.data());rebuild();tick();if(!$('#pn').contains(document.activeElement))rPn();st((MODE==='local'?'This device only (no Firebase set up) · ':'Synced · ')+s.size+' days')},e=>st('Sync error: '+e.code));db.doc('cfg/theme').onSnapshot(s=>{TS=s.exists?s.data():null;applyTh();if(!$('#pn').contains(document.activeElement))rTh()},()=>{});for(const k of['tl','tr','bc'])db.doc('cfg/logo-'+k).onSnapshot(s=>{const d=s.exists?s.data():null;if(d&&vimg(d.d))TLG[k]=d.d;else delete TLG[k];applyTh();if(!$('#pn').contains(document.activeElement))rTh()},()=>{})})();
+ db.collection('days').onSnapshot(s=>{clearTimeout(t);docs={};s.docs.forEach(d=>docs[d.id]=d.data());rebuild();tick();if(!$('#pn').contains(document.activeElement))rPn();st((MODE==='local'?'Not synced \u2013 connect on the Import tab · ':'Synced · ')+s.size+' days')},e=>st('Sync error: '+e.code));db.doc('cfg/theme').onSnapshot(s=>{TS=s.exists?s.data():null;applyTh();if(!$('#pn').contains(document.activeElement))rTh()},()=>{});for(const k of['tl','tr','bc'])db.doc('cfg/logo-'+k).onSnapshot(s=>{const d=s.exists?s.data():null;if(d&&vimg(d.d))TLG[k]=d.d;else delete TLG[k];applyTh();if(!$('#pn').contains(document.activeElement))rTh()},()=>{})})();
 applyTh();setInterval(tick,250);
 try{const wl=()=>navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});wl();document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&wl())}catch(e){}
 </script></body></html>
