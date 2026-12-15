@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MSR Session Clock</title>
+<style>
+:root{color-scheme:dark;--bg:#050505;--fg:#fff;--y:#f4f03a;--g:#8be04e;--c:#4fd6ea;--p:#141414;--ln:#3a3a3a;--mut:#9a9a9a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
+#clk{height:100%;display:grid;grid-template-rows:auto 1fr auto auto;padding:1.5vmin 2.5vw;box-sizing:border-box;overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;gap:2vw}
+.lgw{width:21vw;min-width:80px;display:flex;align-items:center;color:var(--fg)}#l2{justify-content:flex-end}.lg{width:100%;height:auto;max-height:22vh;object-fit:contain}
+#now{font-weight:700;font-size:min(13vw,24vh);line-height:1.05}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+.mid>div{display:inline-block}
+#y{color:var(--y);font-weight:700;font-size:min(17vw,31vh);line-height:1}
+#yl{color:var(--y);text-align:right;font-weight:700;font-size:min(3.4vw,5.5vh)}
+#run{color:var(--r);opacity:.9;font-size:min(2.8vw,4.5vh);margin-top:1.5vh;text-align:center;min-height:1.2em}
+#up{text-align:center;opacity:.55;font-size:min(1.9vw,2.8vh);padding:0 1vw 1.2vh;max-height:12vh;overflow:hidden;line-height:1.4}
+.bot{display:flex;justify-content:space-between;align-items:flex-end;gap:2vw;padding-bottom:1vh}
+.bot b{display:block;font-size:min(7.5vw,13vh);line-height:1}
+.bot small{display:block;font-weight:700;font-size:min(2.4vw,3.8vh);margin-top:.5vh}
+#g{color:var(--g)}#c{color:var(--c);text-align:right}
+.fab{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:5}
+button{background:#222;color:#fff;border:1px solid var(--ln);border-radius:4px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+.fab button{opacity:.55}
+#pn{position:fixed;inset:0;color:#fff;background:var(--p);overflow:auto;z-index:20;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 40px}
+#pn[hidden]{display:none}
+header{display:flex;gap:10px;align-items:center;justify-content:space-between}
+h3{margin:18px 0 8px;font-size:15px;color:var(--y)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+input,select,textarea{background:#000;color:#fff;border:1px solid var(--ln);border-radius:4px;padding:5px 6px;font:inherit;font-size:14px}
+.chk{display:flex;flex-wrap:wrap;gap:6px 16px}.chk label{font-size:14px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}
+td,th{padding:3px;border-bottom:1px solid #222;font-size:13px;text-align:left}
+td input[data-f=name]{width:100%;min-width:180px;box-sizing:border-box}td input[type=number]{width:60px}
+.cat{color:var(--mut);white-space:nowrap}tr.dim{opacity:.4}
+#st,.hint{color:var(--mut);font-size:12px}
+textarea{width:100%;height:70px;box-sizing:border-box}
+@media (prefers-color-scheme:light){:root{color-scheme:dark}}
+</style></head><body>
+<div class="fab" style="left:6px"><button id="op">SETUP</button></div>
+<div class="fab" style="right:6px"><button id="fs">⛶</button></div>
+<div id="clk">
+ <div class="top"><div class="lgw" id="l1"></div><div id="now">--:--</div><div class="lgw" id="l2"></div></div>
+ <div class="mid"><div><div id="y">--:--:--</div><div id="yl">Import a schedule in SETUP</div></div><div id="run"></div></div>
+ <div id="up"></div>
+ <div class="bot"><div id="g"><b>--:--:--</b><small></small></div><div id="c"><b>--:--:--</b><small></small></div></div>
+</div>
+<div id="pn" hidden>
+ <header><b>Clock setup</b><span id="st">Starting…</span><button id="cl">Close ✕</button></header>
+ <h3>Your view — saved on this device only, never changes other screens</h3>
+ <div class="row"><select id="pf"></select><input id="npn" placeholder="New profile name"><button id="addp">Add</button><button id="delp">Delete</button></div>
+ <div class="hint">Tick the series / session types this profile shows (countdowns, next-up and lists). Travel = travel &amp; briefing items, Meals = meal items.</div>
+ <div id="flt" class="chk"></div>
+ <h3>Edit times — changes appear on every open clock instantly</h3>
+ <div class="row"><select id="dy"></select><label><input type="checkbox" id="rip"> Also shift all later items that day (delays)</label></div>
+ <div class="tw"><table><thead><tr><th>Series</th><th>Session</th><th>Start</th><th>End</th><th>Min</th><th></th></tr></thead><tbody id="ed"></tbody></table></div>
+ <div class="row"><input id="an" placeholder="Add item name"><input id="at" type="time"><select id="ak"><option value="s">Session</option><option value="meal">Meal</option><option value="travel">Travel / briefing</option></select><button id="ad">Add to this day</button></div>
+ <h3>Appearance</h3>
+ <div class="row"><label><input type="checkbox" id="lgon"> Show logo</label><label>Import logo (PNG, JPG, SVG, WebP) <input type="file" id="lgf" accept="image/*"></label><button id="lgd">Remove logo</button></div>
+ <div class="row" id="cols"></div>
+ <div class="row"><button id="rc">Reset colours</button><label><input type="checkbox" id="loc"> Keep logo &amp; colours on this device only (otherwise they sync to every screen)</label></div>
+ <h3>Import (this device → every device)</h3>
+ <div class="row"><label>Event schedule (supplementary regs) <input type="file" id="f1" accept=".pdf,.txt"></label></div>
+ <div class="row"><label>Travel schedule <input type="file" id="f2" accept=".pdf,.txt"></label></div>
+ <textarea id="pt" placeholder="…or paste schedule text here"></textarea>
+ <div class="row"><button id="p1">Import pasted as event schedule</button><button id="p2">Import pasted as travel schedule</button></div>
+ <div class="hint">Re-importing replaces imported items of that type; items you added by hand are kept. Times are Adelaide time (ACDT).</div>
+</div>
+<script>
+const TZ='Australia/Adelaide',$=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rid=()=>Math.random().toString(36).slice(2,8);
+const m=t=>{const a=t.split(':');return a[0]*60+ +a[1]},hm=x=>{x=((x%1440)+1440)%1440;return pad(x/60|0)+':'+pad(x%60)};
+const fm=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+function wall(ms){const p={};for(const x of fm.formatToParts(ms))p[x.type]=+x.value;return p}
+function off(ms){const p=wall(ms);return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-Math.floor(ms/1000)*1000}
+function ts(d,t){const[y,mo,da]=d.split('-').map(Number),[h,mi]=t.split(':').map(Number),g=Date.UTC(y,mo-1,da,h,mi);let r=g-off(g-37800000);return g-off(r)}
+/*P*/
+const CATS=['Supercars & Super2 Series','Supercars & Super2','Supercars & Promoter','Porsche Carrera Cup','Super2 Series','GT1 Race Club','Supercars','SuperUtes','Promoter','GTWCA'],CA=CATS.join('|');
+const MN=['january','february','march','april','may','june','july','august','september','october','november','december'];
+const nt=t=>{const a=t.split(':');return pad(a[0])+':'+a[1]};
+function parseS(t){ // only rows that sit under a dated timetable heading are kept
+ t=t.replace(/\s+/g,' ').replace(/(?<![\d:])0?[0-3]:[0-5]\d(?![\d:])/g,' ').replace(/\s+/g,' ');
+ const hs=[...t.matchAll(/(?:MONDAY|TUESDAY|WEDNESDAY|THURSDAY|FRIDAY|SATURDAY|SUNDAY)\s+(\d{1,2})\s+(JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER)\s+(\d{4})/gi)].map(x=>({i:x.index,d:x[3]+'-'+pad(MN.indexOf(x[2].toLowerCase())+1)+'-'+pad(x[1])}));
+ const rs=[...t.matchAll(new RegExp('(\\d{1,2}:\\d{2}) (?:(\\d{1,2}:\\d{2}) )?('+CA+') ','g'))],stop=new RegExp(' (?:'+CA+'|TBA|Repco Supercars|\\d\\.\\d [A-Z]+DAY|Start Finish)\\b'),out={};
+ rs.forEach((r,k)=>{const h=hs.filter(x=>x.i<=r.index).pop();if(!h)return;
+  let b=t.slice(r.index+r[0].length,k+1<rs.length?rs[k+1].index:undefined);const c=b.search(stop);if(c>=0)b=b.slice(0,c);
+  if(r[2])b=b.replace(/^\d{1,2}:\d{2} /,'');b=b.replace(/^\s*(?:\d+ laps? or )?\d+ laps? after \d{1,2}:\d{2}\s*/i,'').replace(/\s+Podium\s*$/,'').trim();
+  let cat=r[3]==='Supercars & Super2'?'Supercars & Super2 Series':r[3];
+  (out[h.d]=out[h.d]||[]).push({id:rid(),cat,name:b||'(untitled)',s:nt(r[1]),e:r[2]?nt(r[2]):''})});
+ return out}
+function parseT(t,Y){t=t.replace(/\s+/g,' ');const out={},add=(d,it)=>{(out[d]=out[d]||[]).push({id:rid(),...it})},iso=(dd,mo)=>Y+'-'+pad(/dec/i.test(mo)?12:11)+'-'+pad(dd),fl={};
+ for(const x of t.matchAll(/(\d{1,2}) (Nov|Dec) ([A-Z0-9]{2}\d{2,4}) ([A-Z]{3}) ([A-Z]{3}) (\d{4}) (\d{4}) [A-Z0-9]{6}/g)){const k=x.slice(1,8).join(' ');fl[k]=fl[k]||{x,n:0};fl[k].n++}
+ for(const{x,n}of Object.values(fl)){const[,dd,mo,f,a,b,t1,t2]=x,w=n+' crew';
+  if(b==='ADL')add(iso(dd,mo),{k:'travel',name:'Arrive ADL '+f+' from '+a+' ('+w+')',s:t2.slice(0,2)+':'+t2.slice(2),e:''});
+  else if(a==='ADL')add(iso(dd,mo),{k:'travel',name:'Depart ADL '+f+' to '+b+' ('+w+')',s:t1.slice(0,2)+':'+t1.slice(2),e:''})}
+ const hs=[...t.matchAll(/(?:Outbound|Homebound) Travel - (?:\w+day )?(\d{1,2}) (Nov|Dec)/g)].map(x=>({i:x.index,d:iso(x[1],x[2])})).concat([...t.matchAll(/Accommodation \(Sunday Night\)/g)].map(x=>({i:x.index,d:Y+'-11-29'}))).sort((p,q)=>p.i-q.i);
+ for(const x of t.matchAll(/\b(\d{1,2})(?:[.:](\d{2}))?\s?(am|pm)\b/gi)){const h=hs.filter(y=>y.i<=x.index).pop(),pre=t.slice(Math.max(0,x.index-70),x.index);
+  const d=h&&h.d;if(!d||/workshop|BNE|Airport at/i.test(pre))continue;
+  let H=+x[1]%12+(/pm/i.test(x[3])?12:0);const nm=(pre.split(/\. |Notes:-? | - /).pop()+x[0]).replace(/^\w{0,6}:-?\s*/,'').replace(/^[-–:\s]+/,'').trim();
+  add(d,{k:/breakfast|lunch|dinner|gala/i.test(nm)?'meal':'travel',name:nm,s:pad(H)+':'+(x[2]||'00'),e:''})}
+ return out}
+/*E*/
+const CFG={url:'',room:''};let MODE='local';
+const fix=d=>{if(d&&typeof d==='object'&&d.src&&!d.items)d.items=[];return d};
+function mkDb(listen,write){return{collection:n=>({onSnapshot:(cb,er)=>listen(n,t=>cb({docs:Object.entries(t||{}).map(([id,d])=>({id,data:()=>fix(d)})),size:Object.keys(t||{}).length}),er)}),doc:p=>({set:v=>write(p,v),delete:()=>write(p,null),onSnapshot:(cb,er)=>listen(p,t=>cb({exists:t!=null,data:()=>t}),er)})}}
+function mkBackend(){const QS=new URLSearchParams(location.search);let S={};try{if(QS.get('db')&&QS.get('room'))localStorage.setItem('msrfb',JSON.stringify({url:QS.get('db'),room:QS.get('room')}));S=JSON.parse(localStorage.getItem('msrfb')||'{}')}catch(e){}
+ const u=(CFG.url||S.url||'').replace(/\/+$/,''),r=CFG.room||S.room||'';
+ if(/^https:\/\/[\w.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(u)&&/^[\w-]{6,}$/.test(r)){MODE='fb';const B=u+'/rooms/'+r;
+  return mkDb((p,cb,er)=>{let T=null;const ck='msrc/'+p,fire=()=>{cb(T);try{localStorage.setItem(ck,JSON.stringify(T))}catch(e){}};
+    try{T=JSON.parse(localStorage.getItem(ck));if(T)cb(T)}catch(e){}
+    const set=(q,v)=>{const k=q.split('/').filter(Boolean);if(!k.length){T=v;return}if(!T||typeof T!=='object')T={};let o=T;for(const x of k.slice(0,-1))o=o[x]=o[x]&&typeof o[x]==='object'?o[x]:{};if(v===null)delete o[k[k.length-1]];else o[k[k.length-1]]=v},
+     es=new EventSource(B+'/'+p+'.json');
+    es.addEventListener('put',e=>{const j=JSON.parse(e.data);set(j.path,j.data);fire()});
+    es.addEventListener('patch',e=>{const j=JSON.parse(e.data);for(const k in j.data)set((j.path==='/'?'':j.path)+'/'+k,j.data[k]);fire()});
+    es.onerror=()=>er&&er({code:'reconnecting…'})},
+   (p,v)=>fetch(B+'/'+p+'.json',{method:v===null?'DELETE':'PUT',body:v===null?undefined:JSON.stringify(v)}).then(x=>{if(!x.ok)throw{code:x.status}}))}
+ MODE='local';let T={};try{T=JSON.parse(localStorage.getItem('msrlocal'))||{}}catch(e){}const L=[],get=p=>p.split('/').reduce((o,k)=>o&&o[k],T);
+ return mkDb((p,cb)=>{const f=()=>cb(get(p)??null);L.push(f);f()},(p,v)=>{const k=p.split('/'),l=k.pop();let o=T;for(const x of k)o=o[x]=o[x]||{};if(v===null)delete o[l];else o[l]=JSON.parse(JSON.stringify(v));try{localStorage.setItem('msrlocal',JSON.stringify(T))}catch(e){}L.forEach(f=>f());return Promise.resolve()})}
+let db=null,docs={},all=[],curDay='',P=loadP(),Q={};
+function loadP(){try{const p=JSON.parse(localStorage.getItem('msrclk'));if(p&&p.p&&p.p[p.cur])return p}catch(e){}return{cur:'Default',p:{Default:{h:[]}}}}
+function saveP(){try{localStorage.setItem('msrclk',JSON.stringify(P))}catch(e){}}
+const hid=()=>new Set(P.p[P.cur].h);
+const st=s=>$('#st').textContent=s;
+function vis(i){const h=hid();return i.src==='t'?!h.has(i.k==='meal'?'Meals':'Travel'):i.cat.split(' & ').some(c=>!h.has(c))}
+function rebuild(){all=[];for(const[id,d]of Object.entries(docs))for(const it of d.items||[])all.push({...it,src:d.src,date:d.date,doc:id,a:ts(d.date,it.s),b:it.e?ts(d.date,it.e):0});all.sort((x,y)=>x.a-y.a)}
+const hms=ms=>{let s=Math.max(0,Math.floor(ms/1000));return pad(s/3600|0)+':'+pad(s/60%60|0)+':'+pad(s%60)};
+function tick(){const n=Date.now(),p=wall(n);$('#now').textContent=pad(p.hour)+':'+pad(p.minute);
+ const v=all.filter(vis),S=v.filter(i=>i.src==='s'),many=new Set(S.flatMap(i=>i.cat.split(' & '))).size>1,lab=i=>'Till '+(many&&i.cat?i.cat+' – ':'')+i.name;
+ const nx=S.find(i=>i.a>n),ru=S.filter(i=>i.a<=n&&i.b>n),g=v.find(i=>i.a>n&&((i.src==='t'&&i.k!=='meal')||(i.src==='s'&&/brief/i.test(i.name)))),c=v.find(i=>i.a>n&&i.k==='meal');
+ $('#y').textContent=nx?hms(nx.a-n):'--:--:--';$('#yl').textContent=nx?lab(nx):(all.length?'No upcoming sessions for your filters':'Import a schedule in SETUP');
+ $('#run').textContent=ru.map(i=>'NOW: '+i.name+' – ends in '+hms(i.b-n)).join('   ');
+ for(const[el,i]of[['#g',g],['#c',c]]){$(el+' b').textContent=i?hms(i.a-n):'--:--:--';$(el+' small').textContent=i?lab(i):''}
+ const td=p.year+'-'+pad(p.month)+'-'+pad(p.day),tm=new Date(Date.UTC(p.year,p.month-1,p.day+1)).toISOString().slice(0,10),pcl=i=>/paddock clos/i.test(i.name),
+  L=v.filter(i=>i.date===td&&i.a>n&&!pcl(i)).slice(0,6).map(i=>i.s+' '+i.name),pc=v.find(i=>i.date===td&&i.a>n&&pcl(i)),po=v.find(i=>i.date===tm&&/paddock open/i.test(i.name));
+ $('#up').textContent=[...L,pc&&pc.s+' '+pc.name,po&&'Tomorrow '+po.s+' '+po.name].filter(Boolean).join('   ·   ')}
+function save(id){rebuild();tick();rPn();if(!db)return;const d=docs[id];Q[id]=(Q[id]||Promise.resolve()).then(()=>d?db.doc('days/'+id).set(d):db.doc('days/'+id).delete()).catch(e=>st('Save failed ('+(e.code||e.message)+') – you may be view-only'))}
+function mut(id,iid,fn,rip){const d=JSON.parse(JSON.stringify(docs[id])),it=d.items.find(x=>x.id===iid);if(!it)return;const o=m(it.s),oe=it.e?m(it.e):null;fn(it,o,oe);const dl=m(it.s)-o;
+ if(rip&&dl)for(const x of d.items)if(x!==it&&m(x.s)>=o){x.s=hm(m(x.s)+dl);if(x.e)x.e=hm(m(x.e)+dl)}
+ d.items.sort((a,b)=>m(a.s)-m(b.s));docs[id]=d;save(id)}
+function rPn(){if($('#pn').hidden)return;const h=hid(),at=[...new Set(all.filter(i=>i.src==='s').flatMap(i=>i.cat.split(' & ')))].sort().concat(['Travel','Meals']);
+ $('#flt').innerHTML=at.map(a=>`<label><input type="checkbox" data-a="${esc(a)}" ${h.has(a)?'':'checked'}> ${esc(a)}</label>`).join('');
+ $('#pf').innerHTML=Object.keys(P.p).map(k=>`<option ${k===P.cur?'selected':''}>${esc(k)}</option>`).join('');
+ const ds=[...new Set(all.map(i=>i.date))].sort();if(!ds.includes(curDay))curDay=ds.find(d=>d>=new Date().toISOString().slice(0,10))||ds[0]||'';
+ $('#dy').innerHTML=ds.map(d=>`<option ${d===curDay?'selected':''}>${d}</option>`).join('');
+ $('#ed').innerHTML=all.filter(i=>i.date===curDay).map(i=>`<tr class="${vis(i)?'':'dim'}" data-d="${esc(i.doc)}" data-i="${esc(i.id)}"><td class="cat">${esc(i.cat||(i.k==='meal'?'Meal':'Travel'))}</td><td><input data-f="name" value="${esc(i.name)}"></td><td><input type="time" data-f="s" value="${esc(i.s)}"></td><td><input type="time" data-f="e" value="${esc(i.e)}"></td><td><input type="number" min="0" data-f="d" value="${i.e?m(i.e)-m(i.s):''}"></td><td><button data-sh="-5">−5</button> <button data-sh="5">+5</button> <button data-x="1">✕</button></td></tr>`).join('')}
+$('#flt').onchange=e=>{const a=e.target.dataset.a,s=hid();e.target.checked?s.delete(a):s.add(a);P.p[P.cur].h=[...s];saveP();rPn();tick()};
+$('#pf').onchange=e=>{P.cur=e.target.value;saveP();rPn();tick()};
+$('#addp').onclick=()=>{const n=$('#npn').value.trim();if(!n)return;P.p[n]=P.p[n]||{h:[]};P.cur=n;$('#npn').value='';saveP();rPn();tick()};
+$('#delp').onclick=()=>{if(Object.keys(P.p).length<2)return;delete P.p[P.cur];P.cur=Object.keys(P.p)[0];saveP();rPn();tick()};
+$('#dy').onchange=e=>{curDay=e.target.value;rPn()};
+$('#ed').onchange=e=>{const f=e.target.dataset.f,tr=e.target.closest('tr'),v=e.target.value,r=$('#rip').checked;if(!f)return;
+ mut(tr.dataset.d,tr.dataset.i,(it,o,oe)=>{if(f==='name')it.name=v||it.name;else if(f==='s'){if(!v)return;it.s=v;if(oe!=null)it.e=hm(m(v)+oe-o)}else if(f==='e')it.e=v;else it.e=+v>0?hm(m(it.s)+ +v):''},f==='s'&&r)};
+$('#ed').onclick=e=>{const b=e.target.closest('button'),tr=e.target.closest('tr');if(!b)return;const id=tr.dataset.d,iid=tr.dataset.i;
+ if(b.dataset.x){const d=JSON.parse(JSON.stringify(docs[id]));d.items=d.items.filter(x=>x.id!==iid);docs[id]=d;save(id)}
+ else{const dl=+b.dataset.sh;mut(id,iid,(it,o,oe)=>{it.s=hm(o+dl);if(oe!=null)it.e=hm(oe+dl)},$('#rip').checked)}};
+$('#ad').onclick=()=>{const n=$('#an').value.trim(),t=$('#at').value,k=$('#ak').value;if(!n||!t||!curDay)return;const src=k==='s'?'s':'t',id=src+'-'+curDay,d=docs[id]?JSON.parse(JSON.stringify(docs[id])):{src,date:curDay,items:[]};
+ d.items.push(k==='s'?{id:rid(),cat:'Custom',name:n,s:t,e:'',m:1}:{id:rid(),k,name:n,s:t,e:'',m:1});d.items.sort((a,b)=>m(a.s)-m(b.s));docs[id]=d;$('#an').value='';save(id)};
+const DC={bg:'#050505',fg:'#ffffff',y:'#f4f03a',g:'#8be04e',c:'#4fd6ea',r:'#ffffff'},CL={bg:'Background',fg:'Clock time & logo',y:'Main countdown',g:'Green countdown',c:'Cyan countdown',r:'“Now running” line'};let TS=null;
+function eth(){const t=P.loc&&P.lt?P.lt:TS||{};return{on:t.on!==false,logo:/^data:image\//.test(t.logo||'')?t.logo:'',c:{...DC,...(t.c||{})}}}
+function applyTh(){const t=eth(),s=document.documentElement.style;for(const k in t.c)s.setProperty('--'+k,t.c[k]);
+ for(const id of['#l1','#l2']){const e=$(id);e.textContent='';if(!t.on)continue;if(t.logo){const i=new Image();i.className='lg';i.alt='';i.src=t.logo;e.appendChild(i)}}}
+function rTh(){const t=eth();$('#lgon').checked=t.on;$('#loc').checked=!!P.loc;$('#cols').innerHTML=Object.keys(CL).map(k=>`<label>${CL[k]} <input type="color" data-k="${k}" value="${esc(t.c[k])}"></label>`).join('')}
+function saveTh(f){const t=eth();f(t);if(P.loc){P.lt=t;saveP();applyTh();rTh()}else{TS=t;applyTh();rTh();if(db)Q.th=(Q.th||Promise.resolve()).then(()=>db.doc('cfg/theme').set(t)).catch(e=>st('Save failed ('+(e.code||e.message)+') – you may be view-only'))}}
+function fit(im){const w=im.naturalWidth||300,h=im.naturalHeight||100;for(const M of[500,320,200,120]){const k=Math.min(1,M/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,w*k|0);c.height=Math.max(1,h*k|0);c.getContext('2d').drawImage(im,0,0,c.width,c.height);for(const ty of['image/png','image/webp']){const d=c.toDataURL(ty,.85);if(d.length<200000&&d.startsWith('data:image/'))return d}}return''}
+$('#cols').oninput=e=>{const k=e.target.dataset.k;if(k)document.documentElement.style.setProperty('--'+k,e.target.value)};
+$('#cols').onchange=e=>{const k=e.target.dataset.k,v=e.target.value;if(k)saveTh(t=>{t.c[k]=v})};
+$('#lgon').onchange=e=>{const v=e.target.checked;saveTh(t=>{t.on=v})};
+$('#lgd').onclick=()=>saveTh(t=>{t.logo=''});
+$('#rc').onclick=()=>saveTh(t=>{t.c={...DC}});
+$('#loc').onchange=e=>{const t=eth();P.loc=e.target.checked;if(P.loc)P.lt=t;saveP();applyTh();rTh()};
+$('#lgf').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const d=fit(im);URL.revokeObjectURL(u);if(!d){st('Logo too large to store – try a smaller image');return}saveTh(t=>{t.logo=d;t.on=true});st('Logo updated')};im.onerror=()=>st('Could not read that image');im.src=u};
+async function pdfText(f){await new Promise((ok,no)=>{if(window.pdfjsLib)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+ pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let o='';for(let n=1;n<=pdf.numPages;n++){const tc=await(await pdf.getPage(n)).getTextContent();o+=tc.items.map(i=>i.str).join(' ')+' '}return o}
+async function imp(src,txt){const Y=(Object.values(docs)[0]||{date:'2026'}).date.slice(0,4),map=src==='s'?parseS(txt):parseT(txt,Y),n=Object.values(map).reduce((a,b)=>a+b.length,0);
+ if(!n){st('Nothing recognised – check the file or paste its text');return}
+ const keep={};for(const[id,d]of Object.entries(docs))if(d.src===src)keep[id]=(d.items||[]).filter(x=>x.m);
+ for(const id of new Set([...Object.keys(map).map(d=>src+'-'+d),...Object.keys(keep)])){const date=id.slice(2),items=[...(map[date]||[]),...(keep[id]||[])].sort((a,b)=>m(a.s)-m(b.s));
+  if(items.length)docs[id]={src,date,items};else delete docs[id];save(id)}
+ st('Imported '+n+' items over '+Object.keys(map).length+' days')}
+async function fileImp(src,f){if(!f)return;st('Reading '+f.name+'…');try{await imp(src,/\.pdf$/i.test(f.name)?await pdfText(f):await f.text())}catch(e){st('Could not read file – paste its text below instead')}}
+$('#f1').onchange=e=>fileImp('s',e.target.files[0]);$('#f2').onchange=e=>fileImp('t',e.target.files[0]);
+$('#p1').onclick=()=>imp('s',$('#pt').value);$('#p2').onclick=()=>imp('t',$('#pt').value);
+$('#op').onclick=()=>{$('#pn').hidden=false;rPn();rTh()};$('#cl').onclick=()=>$('#pn').hidden=true;
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+(async()=>{db=mkBackend();
+ if(!db){st('Local only – sync unavailable');return}
+ const t=setTimeout(()=>st('Sync is slow…'),10000);
+ db.collection('days').onSnapshot(s=>{clearTimeout(t);docs={};s.docs.forEach(d=>docs[d.id]=d.data());rebuild();tick();if(!$('#pn').contains(document.activeElement))rPn();st((MODE==='local'?'This device only (no Firebase set up) · ':'Synced · ')+s.size+' days')},e=>st('Sync error: '+e.code));db.doc('cfg/theme').onSnapshot(s=>{TS=s.exists?s.data():null;applyTh();if(!$('#pn').contains(document.activeElement))rTh()},()=>{})})();
+setInterval(tick,250);tick();applyTh();
+try{const wl=()=>navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});wl();document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&wl())}catch(e){}
+</script></body></html>
