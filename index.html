@@ -129,6 +129,10 @@ html[data-olf="dots"] .olb{background:radial-gradient(circle,var(--fl) 30%,trans
 .olb:empty:not(img){background:none!important}
 #clk{position:relative;z-index:1}.tfx{-webkit-text-stroke:var(--tsw,0px) var(--tsc,#000);paint-order:stroke fill;stroke-linejoin:round;text-shadow:var(--tss,none);letter-spacing:var(--tsl,0px)}.tfx .dg,.tfx .dc{letter-spacing:0;margin:0 calc(var(--tsl,0px)/2)}.tfx .u{margin-left:calc(.06em + var(--tsl,0px))}
 button.arm{background:#b91c1c;color:#fff;border-color:#b91c1c}
+#bgp{position:relative;width:260px;max-width:100%;aspect-ratio:16/9;overflow:hidden;background:#000;border:1px solid #555;border-radius:6px;touch-action:none;cursor:grab;margin:4px 0}
+#bgpi{position:absolute;inset:0;background:center/cover no-repeat;pointer-events:none}
+#bgp i{position:absolute;left:0;right:0;text-align:center;font:700 10px/1 sans-serif;font-style:normal;pointer-events:none;text-shadow:0 0 3px #000}
+#bgp .t1{top:6%;color:#fff}#bgp .t2{top:34%;font-size:34px;color:#ffd400}#bgp .t3{bottom:6%;color:#7dd}
 #bgi{position:fixed;inset:0;z-index:0;pointer-events:none;background:center/cover no-repeat}
 
 .dz{display:none}
@@ -265,6 +269,7 @@ html[data-ol="1"] .top{margin-bottom:calc(var(--olw,2px) + 4px)}html[data-ol="1"
    <div class="row"><span class="lth" id="bgt">None</span><input type="file" accept="image/*" id="bgf"><button id="bgr">Remove</button></div>
    <div class="row"><label class="lab">Opacity <input type="range" id="bgo" min="0" max="100" step="5" style="width:150px"> <output id="bgov"></output></label><label class="lab">Fit <select id="bgm"><option value="cover">Fill screen (crop edges)</option><option value="contain">Show whole image</option><option value="fill">Stretch to screen</option></select></label></div>
    <div class="row"><label class="lab">Size <input type="range" id="bgs" min="20" max="400" step="5" style="width:130px"> <output id="bgsv"></output></label><label class="lab">Left / right <input type="range" id="bgx" min="-100" max="100" step="1" style="width:110px"></label><label class="lab">Up / down <input type="range" id="bgy" min="-100" max="100" step="1" style="width:110px"></label><button id="bgz" type="button">Reset position</button></div>
+   <div class="row"><div id="bgp" title="Drag to move the image"><div id="bgpi"></div><i class="t1">12:34</i><i class="t2">8:15</i><i class="t3">Next briefing &middot; Next meal</i></div><span class="sub" style="margin:0 0 0 8px">Preview of the screen. Drag the image to move it.</span></div>
   </div>
  </section>
  <section class="tp" id="t-im">
@@ -507,8 +512,8 @@ const TXK=['cg','w','n','y','yl','r','u','g','c'];
 function applyTx(x){for(const k of TXK)document.querySelectorAll(OLS[k]).forEach(e=>e.classList.toggle('tfx',!!x.f[k]));const s=document.documentElement.style,q=(h,a)=>{const n=parseInt(h.slice(1),16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')'},m={br:[1,1],b:[0,1],bl:[-1,1],c:[0,0]}[x.s.r]||[1,1],d=x.s.d*.2,k=x.s.b*.3;s.setProperty('--tsw',x.o.on?(x.o.w*.2)+'vmin':'0px');s.setProperty('--tsl',x.o.on?(x.o.w*.2)+'vmin':'0px');s.setProperty('--tsc',x.o.c);s.setProperty('--tss',x.s.on?(m[0]*d)+'vmin '+(m[1]*d)+'vmin '+k+'vmin '+q(x.s.c,x.s.a/100):'none')}
 function rdTx(){return{f:Object.fromEntries([...document.querySelectorAll('#txf [data-tf]')].map(c=>[c.dataset.tf,c.checked])),o:{on:$('#txo').checked,w:+$('#txw').value,c:$('#txc').value},s:{on:$('#txs').checked,r:$('#txr').value,d:+$('#txsd').value,b:+$('#txsb').value,a:+$('#txsa').value,c:$('#txsc').value}}}
 function txOut(x){$('#txwv').textContent=x.o.w;$('#txsdv').textContent=x.s.d;$('#txsbv').textContent=x.s.b;$('#txsav').textContent=x.s.a+'%'}
-function applyBg(t){const e=$('#bgi');if(e._d!==t.bg.d){e._d=t.bg.d;e.style.backgroundImage=t.bg.d?'url("'+t.bg.d+'")':'none'}e.style.opacity=t.bg.d?t.bg.o:0;bgGeo(t.bg)}
-function bgGeo(b){const e=$('#bgi');e.style.backgroundSize=b.f==='fill'?'100% 100%':b.f;e.style.transform=(b.x||b.y||b.s!==1)?'translate('+b.x+'vw,'+b.y+'vh) scale('+b.s+')':'none'}
+function applyBg(t){const e=$('#bgi');if(e._d!==t.bg.d){e._d=t.bg.d;e.style.backgroundImage=t.bg.d?'url("'+t.bg.d+'")':'none';const pv=$('#bgpi');if(pv)pv.style.backgroundImage=t.bg.d?'url("'+t.bg.d+'")':'none'}if($('#bgpi'))$('#bgpi').style.opacity=t.bg.d?Math.max(.35,t.bg.o):0;e.style.opacity=t.bg.d?t.bg.o:0;bgGeo(t.bg)}
+function bgGeo(b){const e=$('#bgi'),pv=$('#bgpi'),tf=(b.x||b.y||b.s!==1)?'translate('+b.x+'%,'+b.y+'%) scale('+b.s+')':'none';if(pv){pv.style.backgroundSize=b.f==='fill'?'100% 100%':b.f;pv.style.transform=tf}e.style.backgroundSize=b.f==='fill'?'100% 100%':b.f;e.style.transform=(b.x||b.y||b.s!==1)?'translate('+b.x+'vw,'+b.y+'vh) scale('+b.s+')':'none'}
 function fitBg(im){const w=im.naturalWidth||1280,h=im.naturalHeight||720;for(const[M,q]of[[1920,.8],[1600,.75],[1280,.7],[960,.65],[720,.6]]){const k=Math.min(1,M/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,w*k|0);c.height=Math.max(1,h*k|0);const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',q);if(d.length<600000)return d}return''}
 let CHG=[],CHGB=0,CHN=0,CHH='',MSG=null,BMD='',BMH=null;
 function chgDetect(prev,cur){if(!CHGB){CHGB=1;return}if(!TH||!TH.cgx.on)return;const pm=new Map(prev.map(i=>[i.doc+'|'+i.id,i])),cs=new Set(cur.map(i=>i.doc+'|'+i.id)),fm=x=>{x=Math.abs(x);return x>=60?(x/60|0)+'h'+(x%60?' '+pad(x%60)+'m':''):x+' min'},mv=[],ad=[],rm=[];
@@ -552,6 +557,10 @@ for(const b of document.querySelectorAll('#clS,#clT,#clA')){const L=b.textConten
   clearTimeout(tm);b.classList.remove('arm');b.textContent=L;const w=b.dataset.w,keep=$('#clkp').checked;let n=0;
   for(const[id,d]of Object.entries(docs)){if(w!=='a'&&d.src!==w)continue;const k=keep?(d.items||[]).filter(x=>x.m):[];n+=(d.items||[]).length-k.length;if(k.length)docs[id]={...d,items:k};else delete docs[id];save(id)}
   st(n?'Cleared '+n+' items':'Nothing to clear')}}
+{const pv=$('#bgp');let dr=null;
+ pv.onpointerdown=e=>{const b=eth().bg;if(!b.d)return;dr={px:e.clientX,py:e.clientY,x:b.x,y:b.y};pv.setPointerCapture(e.pointerId);pv.style.cursor='grabbing'};
+ pv.onpointermove=e=>{if(!dr)return;const r=pv.getBoundingClientRect(),cl=v=>Math.round(Math.max(-100,Math.min(100,v))),x=cl(dr.x+(e.clientX-dr.px)/r.width*100),y=cl(dr.y+(e.clientY-dr.py)/r.height*100);dr.nx=x;dr.ny=y;$('#bgx').value=x;$('#bgy').value=y;bgGeo({...eth().bg,x,y})};
+ pv.onpointerup=pv.onpointercancel=()=>{pv.style.cursor='';if(dr&&dr.nx!=null){const x=dr.nx,y=dr.ny;saveTh(t=>{t.bg.x=x;t.bg.y=y})}dr=null}}
 $('#bgz').onclick=()=>{saveTh(t=>{t.bg.x=0;t.bg.y=0;t.bg.s=1})};
 $('#bgr').onclick=()=>saveTh(t=>{t.bg.d=''});
 $('#bgf').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const d=fitBg(im);URL.revokeObjectURL(u);if(!d){st('Image too large to store – try a smaller one');return}saveTh(t=>{t.bg.d=d});st('Background image updated')};im.onerror=()=>st('Could not read that image');im.src=u};
