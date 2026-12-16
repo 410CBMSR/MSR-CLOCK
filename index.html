@@ -48,6 +48,13 @@ button:hover{background:#333}
 .tp{display:none;padding-top:16px}.tp.on{display:block}
 .card{background:#1c1c1c;border:1px solid #2b2b2b;border-radius:12px;padding:14px 16px;margin-bottom:14px}
 .card h4{margin:0 0 6px;font-size:16px}
+.card>h4{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none;-webkit-user-select:none}
+.card>h4::after{content:'\25BE';opacity:.6;font-size:15px;transition:transform .15s}
+.card.shut>h4{margin-bottom:0}.card.shut>h4::after{transform:rotate(-90deg)}
+.card.shut>:not(h4){display:none!important}
+.card>h4:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:4px}
+.cx{display:flex;gap:8px;justify-content:flex-end;padding:6px 0 4px}.cx button{min-height:28px;padding:0 10px;font-size:13px;background:none;color:var(--mut)}
+
 summary{cursor:pointer;font-weight:700;font-size:16px;min-height:28px}
 .sub{color:var(--mut);font-size:13px;line-height:1.45;margin:0 0 10px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
@@ -136,6 +143,7 @@ html[data-ol="1"] .top{margin-bottom:calc(var(--olw,2px) + 4px)}html[data-ol="1"
  <div class="ph">
   <div class="ptt"><b>Clock setup</b><span id="st">Starting…</span><button id="cl">Close ✕</button></div>
   <div class="tabs" role="tablist"><button data-t="tm" class="on">Edit Times</button><button data-t="vw">Profiles</button><button data-t="lk">Display</button><button data-t="im">Import</button></div>
+  <div class="cx"><button id="cxa">Collapse all</button><button id="cxe">Expand all</button></div>
  </div>
  <section class="tp on" id="t-tm">
   <div class="card">
@@ -145,8 +153,8 @@ html[data-ol="1"] .top{margin-bottom:calc(var(--olw,2px) + 4px)}html[data-ol="1"
   </div>
   <datalist id="wpl"><option value="Parc fermé"><option value="Out front for refuelling"><option value="Cars to pit lane"><option value="Tyres on"><option value="Cars to assembly"><option value="Grid walk"><option value="Drivers to briefing"><option value="Pit lane open"><option value="Pit lane closing"><option value="Fuel and tyre check"><option value="Scrutineering"></datalist>
   <datalist id="wpa"><option value="Parc fermé"><option value="Cars to scrutineering"><option value="Cars to pit lane"><option value="Cars to garage"><option value="Tyres to be returned"><option value="Fuel check"><option value="Drivers to media"><option value="Drivers to debrief"><option value="Pit lane closed"></datalist>
-  <div class="card" id="ml"></div>
-  <datalist id="catl"></datalist><div class="card" id="ed"></div>
+  <div class="card" id="mlc"><h4>Meal Times</h4><div id="ml"></div></div>
+  <datalist id="catl"></datalist><div class="card" id="edc"><h4>Schedule Times</h4><div id="ed"></div></div>
   <div class="card"><h4>Add an Item to This Day</h4>
    <div class="row"><input id="an" placeholder="Name" style="flex:1;min-width:180px"><input id="at" type="time"><select id="ak"><option value="s">Session</option><option value="meal">Meal</option><option value="travel">Travel / briefing</option></select><button id="ad">Add</button></div>
   </div>
@@ -167,6 +175,10 @@ html[data-ol="1"] .top{margin-bottom:calc(var(--olw,2px) + 4px)}html[data-ol="1"
   </div>
  </section>
  <section class="tp" id="t-lk">
+  <div class="card"><h4>Who Sees These Changes</h4>
+   <label class="tg"><input type="checkbox" id="loc"> Keep time zone, logos, colours, fonts &amp; sizes on this device only</label>
+   <p class="sub" style="margin-top:8px">Off: they sync to every open screen. On: only this device uses them.</p>
+  </div>
   <div class="card"><h4>Clock Time Zone</h4>
    <p class="sub">Sets the time shown on the clock and in the upcoming list. Countdowns stay exact whatever you pick, as long as the setting below is on Adelaide event time.</p>
    <div class="row"><select id="tzs"></select><span class="ims" id="tzn"></span></div>
@@ -181,16 +193,13 @@ html[data-ol="1"] .top{margin-bottom:calc(var(--olw,2px) + 4px)}html[data-ol="1"
    <div class="row"><label class="tg"><input type="checkbox" id="cnon"> Show the current time digits</label><label class="tg"><input type="checkbox" id="csec"> Show seconds</label><label class="tg"><input type="checkbox" id="hun"> Show h m s letters on the main countdown</label><label class="tg"><input type="checkbox" id="ctg"> Show the series name on the countdown labels</label></div>
    <div class="row"><select id="hzs"><option value="hide">Main countdown: hide hours when there are none (default)</option><option value="dim">Main countdown: dim the hours when there are none</option><option value="show">Main countdown: always show hours</option></select></div>
   </div>
-  <div class="card"><h4>Logos</h4>
-   <p class="sub">Import up to three images: top left, top right and bottom centre. PNG, JPG, SVG or WebP; transparent PNGs work best. Each is shrunk to fit before it is saved.</p>
-   <div class="row"><label class="tg"><input type="checkbox" id="lgon"> Show logos</label><label class="tg">Top logos <select id="lgsm"><option value="diff">Different images</option><option value="tl">Same image – use top left</option><option value="tr">Same image – use top right</option></select></label></div>
-   <div id="lgs">
-    <div class="lslot"><span class="lsn" id="lsn-tl">Top left</span><label class="tg"><input type="checkbox" data-lo="tl"> Show</label><span class="lth" id="th-tl"></span><input type="file" accept="image/*" data-lf="tl"><button data-lr="tl">Remove</button><div class="lpk" id="pk-tl" hidden></div></div>
-    <div class="lslot"><span class="lsn" id="lsn-tr">Top right</span><label class="tg"><input type="checkbox" data-lo="tr"> Show</label><span class="lth" id="th-tr"></span><input type="file" accept="image/*" data-lf="tr"><button data-lr="tr">Remove</button><div class="lpk" id="pk-tr" hidden></div></div>
-    <div class="lslot"><span class="lsn">Bottom centre</span><label class="tg"><input type="checkbox" data-lo="bc"> Show</label><span class="lth" id="th-bc"></span><input type="file" accept="image/*" data-lf="bc"><button data-lr="bc">Remove</button><div class="lpk" id="pk-bc" hidden></div></div>
-    <div class="lslot"><span class="lsn">Image library</span><label class="tg">Add images <input type="file" accept="image/*" multiple id="lgadd"></label><span class="sub" style="flex-basis:100%;margin:0">Every image you upload is kept here. Tap one under a position above to use it there.</span><div class="lpk" id="lgl"></div></div>
-   </div>
-   <div class="row"><button id="lgd">Remove all logos</button></div>
+  <div class="card"><h4>Sizes</h4>
+   <p class="sub">Scale each part of the clock face. Drag a slider and the preview and clock update live. 100% is the default.</p>
+   <div class="row" style="margin-top:0"><label class="lab">Auto Scale <select id="fit"><option value="shrink">Shrink to fit (default)</option><option value="fill">Fit to screen (also enlarge)</option><option value="off">Off</option></select></label></div>
+   <p class="sub" id="fitn"></p>
+   <div class="pvh"></div>
+   <div id="szs" class="cgrid"></div>
+   <div class="row"><button id="rz">Reset sizes</button></div>
   </div>
   <div class="card"><h4>Colours</h4>
    <div class="pvh"></div>
@@ -203,48 +212,39 @@ html[data-ol="1"] .top{margin-bottom:calc(var(--olw,2px) + 4px)}html[data-ol="1"
    <div class="row"><label class="lab">Text <select id="fnt"></select></label><input id="ftc" placeholder="Installed font name" hidden></div>
    <div class="fs" aria-hidden="true"><b>01<i class="u">h</i>:03<i class="u">m</i>:24<i class="u">s</i></b><span>Next: Qualifying Part 1 <span class="yt">14:05–14:25</span></span></div>
   </div>
-  <div class="card"><h4>Outlines</h4>
-   <p class="sub">Draw a box around each part of the clock face, in the same colour as its text or one custom colour for all.</p>
-   <div class="row"><label class="tg"><input type="checkbox" id="olon"> Outline features</label><select id="olm"><option value="text">Same colour as each feature’s text</option><option value="custom">One custom colour for all</option></select><input type="color" id="olc" title="Outline colour"><label class="lab">Thickness <input type="range" id="olw" min="1" max="8" step="1" style="width:120px"> <output id="olwv"></output></label></div>
-   <div class="row" id="olf" style="flex-wrap:wrap"></div>
-  </div>
-  <div class="card"><h4>Outline style</h4>
-   <p class="sub">Change how the outline boxes look. Fills are always a darker shade of the outline colour so text stays readable.</p>
-   <div class="row"><label class="lab">Line style <select id="ols"><option value="solid">Solid</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option><option value="double">Double (min 3 px)</option></select></label><label class="lab">Fill <select id="ofs"><option value="none">None</option><option value="solid">Solid</option><option value="gradient">Fade (top to bottom)</option><option value="stripes">Diagonal stripes</option><option value="dots">Dots</option></select></label><label class="lab">Fill strength <input type="range" id="ofd" min="8" max="45" step="1" style="width:120px"> <output id="ofdv"></output></label></div>
-  </div>
-  <div class="card" id="txcard"><h4>Text effects</h4>
+  <div class="card" id="txcard"><h4>Text Effects</h4>
    <p class="sub">Applies to all text on the clock face. Sizes scale with the screen.</p>
    <div class="row"><label class="tg"><input type="checkbox" id="txo"> Text outline</label><label class="lab">Thickness <input type="range" id="txw" min="1" max="10" step="1" style="width:120px"> <output id="txwv"></output></label><input type="color" id="txc" title="Text outline colour"></div>
    <div class="row"><label class="tg"><input type="checkbox" id="txs"> Drop shadow</label><label class="lab">Direction <select id="txr"><option value="br">Down right</option><option value="b">Down</option><option value="bl">Down left</option><option value="c">Glow (no offset)</option></select></label><input type="color" id="txsc" title="Shadow colour"></div>
    <div class="row"><label class="lab">Distance <input type="range" id="txsd" min="0" max="10" step="1" style="width:110px"> <output id="txsdv"></output></label><label class="lab">Blur <input type="range" id="txsb" min="0" max="10" step="1" style="width:110px"> <output id="txsbv"></output></label><label class="lab">Opacity <input type="range" id="txsa" min="0" max="100" step="5" style="width:110px"> <output id="txsav"></output></label></div>
   </div>
-  <div class="card"><h4>Background image</h4>
+  <div class="card"><h4>Outlines</h4>
+   <p class="sub">Draw a box around each part of the clock face, in the same colour as its text or one custom colour for all.</p>
+   <div class="row"><label class="tg"><input type="checkbox" id="olon"> Outline features</label><select id="olm"><option value="text">Same colour as each feature’s text</option><option value="custom">One custom colour for all</option></select><input type="color" id="olc" title="Outline colour"><label class="lab">Thickness <input type="range" id="olw" min="1" max="8" step="1" style="width:120px"> <output id="olwv"></output></label></div>
+   <div class="row" id="olf" style="flex-wrap:wrap"></div>
+  </div>
+  <div class="card"><h4>Outline Style</h4>
+   <p class="sub">Change how the outline boxes look. Fills are always a darker shade of the outline colour so text stays readable.</p>
+   <div class="row"><label class="lab">Line style <select id="ols"><option value="solid">Solid</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option><option value="double">Double (min 3 px)</option></select></label><label class="lab">Fill <select id="ofs"><option value="none">None</option><option value="solid">Solid</option><option value="gradient">Fade (top to bottom)</option><option value="stripes">Diagonal stripes</option><option value="dots">Dots</option></select></label><label class="lab">Fill strength <input type="range" id="ofd" min="8" max="45" step="1" style="width:120px"> <output id="ofdv"></output></label></div>
+  </div>
+  <div class="card"><h4>Logos</h4>
+   <p class="sub">Import up to three images: top left, top right and bottom centre. PNG, JPG, SVG or WebP; transparent PNGs work best. Each is shrunk to fit before it is saved.</p>
+   <div class="row"><label class="tg"><input type="checkbox" id="lgon"> Show logos</label><label class="tg">Top logos <select id="lgsm"><option value="diff">Different images</option><option value="tl">Same image – use top left</option><option value="tr">Same image – use top right</option></select></label></div>
+   <div id="lgs">
+    <div class="lslot"><span class="lsn" id="lsn-tl">Top left</span><label class="tg"><input type="checkbox" data-lo="tl"> Show</label><span class="lth" id="th-tl"></span><input type="file" accept="image/*" data-lf="tl"><button data-lr="tl">Remove</button><div class="lpk" id="pk-tl" hidden></div></div>
+    <div class="lslot"><span class="lsn" id="lsn-tr">Top right</span><label class="tg"><input type="checkbox" data-lo="tr"> Show</label><span class="lth" id="th-tr"></span><input type="file" accept="image/*" data-lf="tr"><button data-lr="tr">Remove</button><div class="lpk" id="pk-tr" hidden></div></div>
+    <div class="lslot"><span class="lsn">Bottom centre</span><label class="tg"><input type="checkbox" data-lo="bc"> Show</label><span class="lth" id="th-bc"></span><input type="file" accept="image/*" data-lf="bc"><button data-lr="bc">Remove</button><div class="lpk" id="pk-bc" hidden></div></div>
+    <div class="lslot"><span class="lsn">Image library</span><label class="tg">Add images <input type="file" accept="image/*" multiple id="lgadd"></label><span class="sub" style="flex-basis:100%;margin:0">Every image you upload is kept here. Tap one under a position above to use it there.</span><div class="lpk" id="lgl"></div></div>
+   </div>
+   <div class="row"><button id="lgd">Remove all logos</button></div>
+  </div>
+  <div class="card"><h4>Background Image</h4>
    <p class="sub">Show a picture behind the clock instead of the plain background colour. Lower the opacity to let the colour show through.</p>
    <div class="row"><span class="lth" id="bgt">None</span><input type="file" accept="image/*" id="bgf"><button id="bgr">Remove</button></div>
    <div class="row"><label class="lab">Opacity <input type="range" id="bgo" min="0" max="100" step="5" style="width:150px"> <output id="bgov"></output></label><label class="lab">Fit <select id="bgm"><option value="cover">Fill screen (crop edges)</option><option value="contain">Show whole image</option></select></label></div>
   </div>
-  <div class="card"><h4>Sizes</h4>
-   <p class="sub">Scale each part of the clock face. Drag a slider and the preview and clock update live. 100% is the default.</p>
-   <div class="row" style="margin-top:0"><label class="lab">Auto Scale <select id="fit"><option value="shrink">Shrink to fit (default)</option><option value="fill">Fit to screen (also enlarge)</option><option value="off">Off</option></select></label></div>
-   <p class="sub" id="fitn"></p>
-   <div class="pvh"></div>
-   <div id="szs" class="cgrid"></div>
-   <div class="row"><button id="rz">Reset sizes</button></div>
-  </div>
-  <div class="card"><h4>Who Sees These Changes</h4>
-   <label class="tg"><input type="checkbox" id="loc"> Keep time zone, logos, colours, fonts &amp; sizes on this device only</label>
-   <p class="sub" style="margin-top:8px">Off: they sync to every open screen. On: only this device uses them.</p>
-  </div>
  </section>
  <section class="tp" id="t-im">
-  <div class="card" id="syncc"><h4>Live Sync</h4>
-   <p class="sub">Connect this device to your Firebase database so every screen shares one schedule and one set of settings. Use the same URL and room name on every device. Anyone with the room name can read and edit it, so keep it private.</p>
-   <div class="row"><input id="fbu" placeholder="Database URL (from the Data tab in Firebase)" style="flex:1 1 320px"></div>
-   <div class="row"><input id="fbr" placeholder="Room name (6+ letters or numbers)" style="flex:1 1 220px"><button id="fbg">Make one up</button></div>
-   <div class="row"><button id="fbs">Save and connect</button><button id="fbx">Disconnect</button></div>
-   <div class="ims" id="fbm"></div>
-   <div class="row"><input id="fbl" readonly placeholder="A link for your other devices appears here once connected" style="flex:1 1 320px"><button id="fbc">Copy link</button></div>
-  </div>
   <div class="card"><h4>1 &middot; Event Schedule</h4>
    <p class="sub">The supplementary regulations PDF. Only the dated timetable rows are used, not the paragraphs before them.</p>
    <input type="file" id="f1" accept=".pdf,.txt"><div class="ims" id="ims1"></div>
@@ -258,6 +258,14 @@ html[data-ol="1"] .top{margin-bottom:calc(var(--olw,2px) + 4px)}html[data-ol="1"
    <div class="row"><button id="p1">Import as event schedule</button><button id="p2">Import as travel schedule</button></div>
   </details>
   <p class="sub">Imports go to every device. Re-importing replaces imported items of that type; items you added by hand are kept. Times are Adelaide time.</p>
+   <div class="card" id="syncc"><h4>Live Sync</h4>
+   <p class="sub">Connect this device to your Firebase database so every screen shares one schedule and one set of settings. Use the same URL and room name on every device. Anyone with the room name can read and edit it, so keep it private.</p>
+   <div class="row"><input id="fbu" placeholder="Database URL (from the Data tab in Firebase)" style="flex:1 1 320px"></div>
+   <div class="row"><input id="fbr" placeholder="Room name (6+ letters or numbers)" style="flex:1 1 220px"><button id="fbg">Make one up</button></div>
+   <div class="row"><button id="fbs">Save and connect</button><button id="fbx">Disconnect</button></div>
+   <div class="ims" id="fbm"></div>
+   <div class="row"><input id="fbl" readonly placeholder="A link for your other devices appears here once connected" style="flex:1 1 320px"><button id="fbc">Copy link</button></div>
+  </div>
  </section>
 </div></div>
 <script>
@@ -371,7 +379,7 @@ function rPn(){if($('#pn').hidden)return;const h=hid(),at=[...new Set(all.filter
  $('#pf').innerHTML=Object.entries(plist()).sort((a,b)=>a[0]==='default'?-1:b[0]==='default'?1:a[1].n.localeCompare(b[1].n)).map(([k,v])=>`<option value="${esc(k)}" ${k===curId()?'selected':''}>${esc(v.n)}</option>`).join('');$('#delp').disabled=curId()==='default';
  const ds=[...new Set(all.map(i=>i.date))].sort();const DD={};all.forEach(i=>DD[i.date]=i.dd);if(!ds.includes(curDay))curDay=ds.find(d=>(DD[d]||d)>=(q=>q.year+'-'+pad(q.month)+'-'+pad(q.day))(wall(now())))||ds[0]||'';
  $('#dy').innerHTML=ds.map(d=>`<option value="${d}" ${d===curDay?'selected':''}>${dlab(d)}${SHK&&DD[d]?' \u00b7 replays '+dlab(DD[d]).slice(0,3)+' '+DD[d].slice(8)+'-'+DD[d].slice(5,7):''}</option>`).join('');
- {const MR={Breakfast:/breakfast/i,Lunch:/lunch/i,Dinner:/dinner/i},d=docs['t-'+curDay],tm=n=>((d&&d.items)||[]).find(x=>x.k==='meal'&&MR[n].test(x.name)),f=document.activeElement;if(!($('#ml').contains(f)&&f.tagName==='INPUT'))$('#ml').innerHTML=ds.length?`<div class="row" style="margin-top:0;flex-wrap:wrap;gap:10px 16px"><b>Meal Times</b><span class="sub" style="margin:0">${esc(dlab(curDay))}</span>${Object.keys(MR).map(n=>`<label class="lab">${n} <input type="time" data-ml="${n}" value="${esc((tm(n)||{}).s||'')}"></label>`).join('')}<button id="mla" title="Copy the times set here to every day of the event">Apply to all days</button></div><p class="sub" style="margin:6px 0 0">Clear a time to remove that meal. Meals show as the cyan countdown.</p>`:''}
+ {const MR={Breakfast:/breakfast/i,Lunch:/lunch/i,Dinner:/dinner/i},d=docs['t-'+curDay],tm=n=>((d&&d.items)||[]).find(x=>x.k==='meal'&&MR[n].test(x.name)),f=document.activeElement;if(!($('#ml').contains(f)&&f.tagName==='INPUT'))$('#ml').innerHTML=ds.length?`<div class="row" style="margin-top:0;flex-wrap:wrap;gap:10px 16px"><span class="sub" style="margin:0">${esc(dlab(curDay))}</span>${Object.keys(MR).map(n=>`<label class="lab">${n} <input type="time" data-ml="${n}" value="${esc((tm(n)||{}).s||'')}"></label>`).join('')}<button id="mla" title="Copy the times set here to every day of the event">Apply to all days</button></div><p class="sub" style="margin:6px 0 0">Clear a time to remove that meal. Meals show as the cyan countdown.</p>`:''}
  const dayRows=all.filter(i=>i.date===curDay),nhid=dayRows.filter(i=>!vis(i)).length,rows=P.hf?dayRows.filter(vis):dayRows;$('#hf').checked=!!P.hf;{const dn=(P.dis||[]).length;$('#rsu').hidden=!dn;$('#rsu').textContent='Restore '+dn+' hidden item'+(dn>1?'s':'')+' (upcoming, now and warnings)'}$('#rp').checked=P.rp!==0;$('#rpi').hidden=!SHK;$('#rpi').textContent=SHK?'Replay mode: every session has finished, so this event is replayed on the matching days of the current week ('+(SHK*7)+' days later). Edits here still change the real schedule.':'';$('#hfn').textContent=nhid?'('+nhid+(P.hf?' hidden)':' faded)'):'';
  $('#ed').innerHTML=rows.length?rows.map(i=>{const lb=i.cat||(i.k==='meal'?'Meal':'Travel'),tg=lb.split(' & ')[0];return `<div class="er${vis(i)?'':' dim'}" data-d="${esc(i.doc)}" data-i="${esc(i.id)}"><div class="ln1">${i.src==='s'?`<input class="tag" data-f="cat" list="catl" title="Category – tap to change" aria-label="Category" value="${esc(lb)}" style="background:hsl(${hue(tg)} 55% 62%);--w:${Math.min(32,Math.round(lb.length*1.15+4))}ch">`:`<select class="tag" data-f="kind" aria-label="Category" style="background:hsl(${hue(tg)} 55% 62%)">${['Travel','Meals'].map(o=>`<option${o===(i.k==='meal'?'Meals':'Travel')?' selected':''}>${o}</option>`).join('')}</select>`}<input data-f="name" aria-label="Name" value="${esc(i.name)}"></div><div class="ln2"><label>Start<input type="time" data-f="s" value="${esc(i.s)}"></label><label>End<input type="time" data-f="e" value="${esc(i.e)}"></label><label>Mins<input type="number" min="0" data-f="d" value="${i.e?m(i.e)-m(i.s):''}"></label><div class="acts"><button data-wt="1" class="${WL(i).some(x=>x.t)?'wset':''}" aria-label="Warnings" title="Warnings before / after this session">\u26a0</button><button data-sh="-5" aria-label="5 minutes earlier">&minus;5</button><button data-sh="5" aria-label="5 minutes later">+5</button><button data-x="1" aria-label="Delete item">&#10005;</button></div></div>${wrows(i)}</div>`}).join(''):'<p class="sub" style="margin:0">'+(nhid?'Everything on this day is hidden by this device\u2019s filters.':'Nothing on this day yet. Import a schedule or add an item below.')+'</p>';
  const cnt=s=>{const d=Object.values(docs).filter(x=>x.src===s);return d.length?'Loaded: '+d.reduce((a,x)=>a+(x.items||[]).length,0)+' items over '+d.length+' days':'Nothing loaded yet'};
@@ -527,6 +535,14 @@ $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():d
  db.collection('days').onSnapshot(s=>{clearTimeout(t);docs={};s.docs.forEach(d=>docs[d.id]=d.data());rebuild();tick();if(!$('#pn').contains(document.activeElement))rPn();st((MODE==='local'?'Not synced \u2013 connect on the Import tab · ':'Synced · ')+s.size+' days')},e=>st('Sync error: '+e.code));db.doc('cfg/theme').onSnapshot(s=>{TS=s.exists?s.data():null;applyTh();if(!$('#pn').contains(document.activeElement))rTh()},()=>{});for(const k of['tl','tr','bc'])db.doc('cfg/logo-'+k).onSnapshot(s=>{const d=s.exists?s.data():null;if(d&&vimg(d.d))TLG[k]=d.d;else delete TLG[k];applyTh();if(!$('#pn').contains(document.activeElement))rTh()},()=>{});db.doc('cfg/logolib').onSnapshot(s=>{const d=s.exists?s.data():null;LIBS=d&&d.l?Object.values(d.l).filter(vimg):[];if(!$('#pn').contains(document.activeElement))rTh()},()=>{});db.doc('cfg/bgimg').onSnapshot(s=>{const d=s.exists?s.data():null;TBG=d&&vimg(d.d)?d.d:'';applyTh();if(!$('#pn').contains(document.activeElement))rTh()},()=>{});db.collection('profiles').onSnapshot(s=>{PR={};s.docs.forEach(d=>{const v=d.data();if(v&&typeof v.n==='string')PR[d.id]={n:cleanN(v.n)||'Profile',h:nh(v.h)}});rPn();tick()},()=>{});setTimeout(migP,4000)})();
 addEventListener('resize',fitSoon);try{document.fonts.addEventListener('loadingdone',measureDw)}catch(e){}
 addEventListener('orientationchange',fitSoon);try{document.fonts.ready.then(fitSoon)}catch(e){}
+const CCK=c=>c.id||(c.querySelector(':scope>h4')||{}).textContent;
+function cardsInit(){document.querySelectorAll('#pn .tp .card').forEach(c=>{const h=c.querySelector(':scope>h4');if(!h)return;h.tabIndex=0;h.setAttribute('role','button');const k=CCK(c),s=P.cc?!!P.cc[k]:k==='syncc';c.classList.toggle('shut',s);h.setAttribute('aria-expanded',s?'false':'true')})}
+function cardSet(c,s){const h=c.querySelector(':scope>h4');if(!h)return;P.cc=P.cc||{syncc:1};P.cc[CCK(c)]=s?1:0;c.classList.toggle('shut',s);h.setAttribute('aria-expanded',s?'false':'true')}
+$('#pn').addEventListener('click',e=>{const h=e.target.closest('.card>h4');if(!h)return;cardSet(h.parentNode,!h.parentNode.classList.contains('shut'));saveP()});
+$('#pn').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const h=e.target.closest&&e.target.closest('.card>h4');if(!h||e.target!==h)return;e.preventDefault();h.click()});
+$('#cxa').onclick=()=>{document.querySelectorAll('#pn .tp.on .card').forEach(c=>cardSet(c,true));saveP()};
+$('#cxe').onclick=()=>{document.querySelectorAll('#pn .tp.on .card').forEach(c=>cardSet(c,false));saveP()};
+cardsInit();
 applyTh();clockLoop();timeSync(8);setInterval(()=>timeSync(3),300000);document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&(tick(),timeSync(3)));
 try{const wl=()=>navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});wl();document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&wl())}catch(e){}
 </script></body></html>
