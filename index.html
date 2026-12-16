@@ -128,6 +128,7 @@ html[data-olf="stripes"] .olb{background:repeating-linear-gradient(135deg,var(--
 html[data-olf="dots"] .olb{background:radial-gradient(circle,var(--fl) 30%,transparent 33%) 0 0/1.4vmin 1.4vmin}
 .olb:empty:not(img){background:none!important}
 #clk{position:relative;z-index:1}.tfx{-webkit-text-stroke:var(--tsw,0px) var(--tsc,#000);paint-order:stroke fill;stroke-linejoin:round;text-shadow:var(--tss,none);letter-spacing:var(--tsl,0px)}.tfx .dg,.tfx .dc{letter-spacing:0;margin:0 calc(var(--tsl,0px)/2)}.tfx .u{margin-left:calc(.06em + var(--tsl,0px))}
+button.arm{background:#b91c1c;color:#fff;border-color:#b91c1c}
 #bgi{position:fixed;inset:0;z-index:0;pointer-events:none;background:center/cover no-repeat}
 
 .dz{display:none}
@@ -279,6 +280,11 @@ html[data-ol="1"] .top{margin-bottom:calc(var(--olw,2px) + 4px)}html[data-ol="1"
    <div class="row"><textarea id="pt" placeholder="Paste schedule text here"></textarea></div>
    <div class="row"><button id="p1">Import as event schedule</button><button id="p2">Import as travel schedule</button></div>
   </details>
+  <div class="card"><h4>Clear Events</h4>
+   <p class="sub">Removes events from every device. Use it to start a new event from scratch.</p>
+   <div class="row"><label class="lab"><input type="checkbox" id="clkp"> Keep items I added by hand</label></div>
+   <div class="row"><button id="clS" type="button" data-w="s">Clear event schedule</button><button id="clT" type="button" data-w="t">Clear travel schedule</button><button id="clA" type="button" data-w="a">Clear all events</button></div>
+  </div>
   <p class="sub">Imports go to every device. Re-importing replaces imported items of that type; items you added by hand are kept. Times are read in the event’s time zone (Display tab).</p>
    <div class="card" id="syncc"><h4>Live Sync</h4>
    <p class="sub">Connect this device to your Firebase database so every screen shares one schedule and one set of settings. Use the same URL and room name on every device. Anyone with the room name can read and edit it, so keep it private.</p>
@@ -542,6 +548,10 @@ $('#bgm').onchange=e=>{const v=e.target.value;saveTh(t=>{t.bg.f=v})};
 for(const[k,id]of[['s','#bgs'],['x','#bgx'],['y','#bgy']]){const cv=v=>k==='s'?v/100:+v;
  $(id).oninput=e=>{const b={...eth().bg,[k]:cv(e.target.value)};if(k==='s')$('#bgsv').textContent=e.target.value+'%';bgGeo(b)};
  $(id).onchange=e=>{const v=cv(e.target.value);saveTh(t=>{t.bg[k]=v})}}
+for(const b of document.querySelectorAll('#clS,#clT,#clA')){const L=b.textContent;let tm;b.onclick=()=>{if(!b.classList.contains('arm')){for(const x of document.querySelectorAll('#clS,#clT,#clA'))if(x!==b){x.classList.remove('arm');x.textContent=x._l||x.textContent}b._l=L;b.classList.add('arm');b.textContent='Tap again to confirm';clearTimeout(tm);tm=setTimeout(()=>{b.classList.remove('arm');b.textContent=L},4000);return}
+  clearTimeout(tm);b.classList.remove('arm');b.textContent=L;const w=b.dataset.w,keep=$('#clkp').checked;let n=0;
+  for(const[id,d]of Object.entries(docs)){if(w!=='a'&&d.src!==w)continue;const k=keep?(d.items||[]).filter(x=>x.m):[];n+=(d.items||[]).length-k.length;if(k.length)docs[id]={...d,items:k};else delete docs[id];save(id)}
+  st(n?'Cleared '+n+' items':'Nothing to clear')}}
 $('#bgz').onclick=()=>{saveTh(t=>{t.bg.x=0;t.bg.y=0;t.bg.s=1})};
 $('#bgr').onclick=()=>saveTh(t=>{t.bg.d=''});
 $('#bgf').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const d=fitBg(im);URL.revokeObjectURL(u);if(!d){st('Image too large to store – try a smaller one');return}saveTh(t=>{t.bg.d=d});st('Background image updated')};im.onerror=()=>st('Could not read that image');im.src=u};
