@@ -126,7 +126,7 @@ textarea{width:100%;height:110px;padding:8px 10px}
  </section>
  <section class="tp" id="t-vw">
   <div class="card"><h4>Profile</h4>
-   <p class="sub">Saved on this device only and never changes other screens. Make one per person or role, e.g. Engineer or Pit crew.</p>
+   <p class="sub">Profiles are shared: make one per person or role (e.g. Engineer, Pit crew) and any PC or phone opening this link can pick it from the list. Each device remembers which profile it is using. Changing the filters below changes that profile for everyone who uses it.</p>
    <div class="row"><select id="pf"></select><input id="npn" placeholder="New profile name"><button id="addp">Add</button><button id="delp">Delete</button></div>
   </div>
   <div class="card"><h4>Race Series Shown</h4>
@@ -239,26 +239,30 @@ function parseT(t,Y){t=t.replace(/\s+/g,' ');const out={},add=(d,it)=>{(out[d]=o
   add(d,{k:/breakfast|lunch|dinner|gala/i.test(nm)?'meal':'travel',name:nm,s:pad(H)+':'+(x[2]||'00'),e:''})}
  return out}
 /*E*/
-const CFG={url:'',room:''};let MODE='local';
+const CFG={url:'https://msr-clock-default-rtdb.firebaseio.com',room:'msr-pgqxxtf4vzrq'};let MODE='local';
 const fix=d=>{if(d&&typeof d==='object'&&d.src&&!d.items)d.items=[];return d};
 function mkDb(listen,write){return{collection:n=>({onSnapshot:(cb,er)=>listen(n,t=>cb({docs:Object.entries(t||{}).map(([id,d])=>({id,data:()=>fix(d)})),size:Object.keys(t||{}).length}),er)}),doc:p=>({set:v=>write(p,v),delete:()=>write(p,null),onSnapshot:(cb,er)=>listen(p,t=>cb({exists:t!=null,data:()=>t}),er)})}}
 function mkBackend(){const QS=new URLSearchParams(location.search);let S={};try{if(QS.get('db')&&QS.get('room'))localStorage.setItem('msrfb',JSON.stringify({url:QS.get('db'),room:QS.get('room')}));S=JSON.parse(localStorage.getItem('msrfb')||'{}')}catch(e){}
  const u=(S.url||CFG.url||'').replace(/\/+$/,''),r=S.room||CFG.room||'';
  if(/^https:\/\/[\w.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(u)&&/^[\w-]{6,}$/.test(r)){MODE='fb';const B=u+'/rooms/'+r;
-  return mkDb((p,cb,er)=>{let T=null;const ck='msrc/'+p,fire=()=>{cb(T);try{localStorage.setItem(ck,JSON.stringify(T))}catch(e){}};
-    try{T=JSON.parse(localStorage.getItem(ck));if(T)cb(T)}catch(e){}
-    const set=(q,v)=>{const k=q.split('/').filter(Boolean);if(!k.length){T=v;return}if(!T||typeof T!=='object')T={};let o=T;for(const x of k.slice(0,-1))o=o[x]=o[x]&&typeof o[x]==='object'?o[x]:{};if(v===null)delete o[k[k.length-1]];else o[k[k.length-1]]=v},
-     es=new EventSource(B+'/'+p+'.json');
-    es.addEventListener('put',e=>{const j=JSON.parse(e.data);set(j.path,j.data);fire()});
-    es.addEventListener('patch',e=>{const j=JSON.parse(e.data);for(const k in j.data)set((j.path==='/'?'':j.path)+'/'+k,j.data[k]);fire()});
-    es.onerror=()=>er&&er({code:'reconnecting…'})},
+  let T=null,es=null;const LS=[],ck='msrc/root',getP=q=>q.split('/').filter(Boolean).reduce((o,k)=>o&&typeof o==='object'?o[k]:undefined,T)??null,
+    setP=(q,v)=>{const k=q.split('/').filter(Boolean);if(!k.length){T=v;return}if(!T||typeof T!=='object')T={};let o=T;for(const x of k.slice(0,-1))o=o[x]=o[x]&&typeof o[x]==='object'?o[x]:{};if(v===null)delete o[k[k.length-1]];else o[k[k.length-1]]=v},
+    fire=()=>{for(const l of LS){const v=getP(l.p),j=JSON.stringify(v);if(j!==l.j){l.j=j;l.cb(v)}}try{localStorage.setItem(ck,JSON.stringify(T))}catch(e){}};
+   try{T=JSON.parse(localStorage.getItem(ck))}catch(e){}
+   return mkDb((p,cb,er)=>{LS.push({p,cb,er,j:undefined});if(!es){es=new EventSource(B+'.json');es.addEventListener('put',e=>{const j=JSON.parse(e.data);setP(j.path,j.data);fire()});es.addEventListener('patch',e=>{const j=JSON.parse(e.data);for(const k in j.data)setP((j.path==='/'?'':j.path)+'/'+k,j.data[k]);fire()});es.onerror=()=>LS.forEach(l=>l.er&&l.er({code:'reconnecting…'}))}
+    if(T)setTimeout(fire,0)},
    (p,v)=>fetch(B+'/'+p+'.json',{method:v===null?'DELETE':'PUT',body:v===null?undefined:JSON.stringify(v)}).then(x=>{if(!x.ok)throw{code:x.status}}))}
  MODE='local';let T={};try{T=JSON.parse(localStorage.getItem('msrlocal'))||{}}catch(e){}const L=[],get=p=>p.split('/').reduce((o,k)=>o&&o[k],T);
  return mkDb((p,cb)=>{const f=()=>cb(get(p)??null);L.push(f);f()},(p,v)=>{const k=p.split('/'),l=k.pop();let o=T;for(const x of k)o=o[x]=o[x]||{};if(v===null)delete o[l];else o[l]=JSON.parse(JSON.stringify(v));try{localStorage.setItem('msrlocal',JSON.stringify(T))}catch(e){}L.forEach(f=>f());return Promise.resolve()})}
 let db=null,docs={},all=[],curDay='',P=loadP(),Q={};
 function loadP(){try{const p=JSON.parse(localStorage.getItem('msrclk'));if(p&&p.p&&p.p[p.cur])return p}catch(e){}return{cur:'Default',p:{Default:{h:[]}}}}
 function saveP(){try{localStorage.setItem('msrclk',JSON.stringify(P))}catch(e){}}
-const hid=()=>new Set(P.p[P.cur].h);
+let PR={};const slug=n=>String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,24)||'x',cleanN=n=>String(n).replace(/[.$#\[\]\/\\]/g,' ').replace(/\s+/g,' ').trim().slice(0,30),nh=h=>Array.isArray(h)?h.filter(x=>typeof x==='string'):(h&&typeof h==='object'?Object.values(h).filter(x=>typeof x==='string'):[]);
+function plist(){const o={...PR};if(!o.default)o.default={n:'Default',h:[]};return o}
+function curId(){const l=plist();if(l[P.sel])return P.sel;const m=Object.keys(l).find(k=>l[k].n===P.cur);return m||'default'}
+const hid=()=>new Set(plist()[curId()].h);
+function putP(id,n,h){PR[id]={n,h};if(!db)return;Q['pr'+id]=(Q['pr'+id]||Promise.resolve()).then(()=>db.doc('profiles/'+id).set({n,h})).catch(e=>st('Save failed ('+(e.code||e.message)+') – you may be view-only'))}
+function migP(){if(P.mig||!db)return;P.mig=1;saveP();const l=P.p||{};for(const n of Object.keys(l)){const h=nh(l[n].h);if(n==='Default'&&!h.length)continue;const id=n==='Default'?'default':'p-'+slug(n);if(!PR[id])putP(id,cleanN(n)||n,h)}}
 const st=s=>{const e=$('#st');e.textContent=s;e.className=/fail|error|slow|nothing|could not|too large|not synced/i.test(s)?'warn':''};
 function vis(i){const h=hid();return i.src==='t'?!h.has(i.k==='meal'?'Meals':'Travel'):i.cat.split(' & ').some(c=>!h.has(c))}
 function rebuild(){all=[];for(const[id,d]of Object.entries(docs))for(const it of d.items||[])all.push({...it,src:d.src,date:d.date,doc:id,a:ts(d.date,it.s),b:it.e?ts(d.date,it.e):0});all.sort((x,y)=>x.a-y.a)}
@@ -282,21 +286,21 @@ const hue=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.ab
 function rPn(){if($('#pn').hidden)return;const h=hid(),at=[...new Set(all.filter(i=>i.src==='s').flatMap(i=>i.cat.split(' & ')))].sort(),chip=a=>`<label class="chip"><input type="checkbox" data-a="${esc(a)}" ${h.has(a)?'':'checked'}><span>${esc(a)}</span></label>`;
  $('#flt').innerHTML=at.length?at.map(chip).join(''):'<span class="sub">Import an event schedule to list its series here.</span>';
  $('#flt2').innerHTML=['Travel','Meals'].map(chip).join('');
- $('#pf').innerHTML=Object.keys(P.p).map(k=>`<option ${k===P.cur?'selected':''}>${esc(k)}</option>`).join('');
+ $('#pf').innerHTML=Object.entries(plist()).sort((a,b)=>a[0]==='default'?-1:b[0]==='default'?1:a[1].n.localeCompare(b[1].n)).map(([k,v])=>`<option value="${esc(k)}" ${k===curId()?'selected':''}>${esc(v.n)}</option>`).join('');$('#delp').disabled=curId()==='default';
  const ds=[...new Set(all.map(i=>i.date))].sort();if(!ds.includes(curDay))curDay=ds.find(d=>d>=new Date().toISOString().slice(0,10))||ds[0]||'';
  $('#dy').innerHTML=ds.map(d=>`<option ${d===curDay?'selected':''}>${d}</option>`).join('');
  const rows=all.filter(i=>i.date===curDay);
  $('#ed').innerHTML=rows.length?rows.map(i=>{const lb=i.cat||(i.k==='meal'?'Meal':'Travel'),tg=lb.split(' & ')[0];return `<div class="er${vis(i)?'':' dim'}" data-d="${esc(i.doc)}" data-i="${esc(i.id)}"><div class="ln1"><span class="tag" title="${esc(lb)}" style="background:hsl(${hue(tg)} 55% 62%)">${esc(lb)}</span><input data-f="name" aria-label="Name" value="${esc(i.name)}"></div><div class="ln2"><label>Start<input type="time" data-f="s" value="${esc(i.s)}"></label><label>End<input type="time" data-f="e" value="${esc(i.e)}"></label><label>Mins<input type="number" min="0" data-f="d" value="${i.e?m(i.e)-m(i.s):''}"></label><div class="acts"><button data-sh="-5" aria-label="5 minutes earlier">&minus;5</button><button data-sh="5" aria-label="5 minutes later">+5</button><button data-x="1" aria-label="Delete item">&#10005;</button></div></div></div>`}).join(''):'<p class="sub" style="margin:0">Nothing on this day yet. Import a schedule or add an item below.</p>';
  const cnt=s=>{const d=Object.values(docs).filter(x=>x.src===s);return d.length?'Loaded: '+d.reduce((a,x)=>a+(x.items||[]).length,0)+' items over '+d.length+' days':'Nothing loaded yet'};
  $('#ims1').textContent=cnt('s');$('#ims2').textContent=cnt('t')}
-$('#t-vw').onchange=e=>{const a=e.target.dataset.a;if(!a)return;const s=hid();e.target.checked?s.delete(a):s.add(a);P.p[P.cur].h=[...s];saveP();rPn();tick()};
-$('#fa').onclick=()=>{P.p[P.cur].h=[...hid()].filter(x=>x==='Travel'||x==='Meals');saveP();rPn();tick()};
-$('#fn').onclick=()=>{const o=hid();P.p[P.cur].h=[...new Set(all.flatMap(i=>i.src==='s'?i.cat.split(' & '):[]))].concat(['Travel','Meals'].filter(x=>o.has(x)));saveP();rPn();tick()};
+$('#t-vw').onchange=e=>{const a=e.target.dataset.a;if(!a)return;const s=hid(),id=curId();e.target.checked?s.delete(a):s.add(a);putP(id,plist()[id].n,[...s]);rPn();tick()};
+$('#fa').onclick=()=>{const id=curId();putP(id,plist()[id].n,[...hid()].filter(x=>x==='Travel'||x==='Meals'));rPn();tick()};
+$('#fn').onclick=()=>{const o=hid(),id=curId();putP(id,plist()[id].n,[...new Set(all.flatMap(i=>i.src==='s'?i.cat.split(' & '):[]))].concat(['Travel','Meals'].filter(x=>o.has(x))));rPn();tick()};
 let TAB='tm';function showTab(t){TAB=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.tp').forEach(p=>p.classList.toggle('on',p.id==='t-'+t));$('#pn').scrollTop=0;if(t==='lk')rTh();if(t==='im')fbFill();rPn()}
 $('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.t)};
-$('#pf').onchange=e=>{P.cur=e.target.value;saveP();rPn();tick()};
-$('#addp').onclick=()=>{const n=$('#npn').value.trim();if(!n)return;P.p[n]=P.p[n]||{h:[]};P.cur=n;$('#npn').value='';saveP();rPn();tick()};
-$('#delp').onclick=()=>{if(Object.keys(P.p).length<2)return;delete P.p[P.cur];P.cur=Object.keys(P.p)[0];saveP();rPn();tick()};
+$('#pf').onchange=e=>{P.sel=e.target.value;saveP();rPn();tick()};
+$('#addp').onclick=()=>{const n=cleanN($('#npn').value);if(!n)return;const l=plist();let id=Object.keys(l).find(k=>l[k].n.toLowerCase()===n.toLowerCase());if(!id){id='p-'+slug(n);if(l[id])id+='-'+rid();putP(id,n,[])}P.sel=id;saveP();$('#npn').value='';rPn();tick()};
+$('#delp').onclick=()=>{const id=curId();if(id==='default')return;delete PR[id];if(db)db.doc('profiles/'+id).delete().catch(e=>st('Delete failed ('+(e.code||e.message)+')'));P.sel='default';saveP();rPn();tick()};
 $('#dy').onchange=e=>{curDay=e.target.value;rPn()};
 $('#ed').onchange=e=>{const f=e.target.dataset.f,tr=e.target.closest('.er'),v=e.target.value,r=$('#rip').checked;if(!f)return;
  mut(tr.dataset.d,tr.dataset.i,(it,o,oe)=>{if(f==='name')it.name=v||it.name;else if(f==='s'){if(!v)return;it.s=v;if(oe!=null)it.e=hm(m(v)+oe-o)}else if(f==='e')it.e=v;else it.e=+v>0?hm(m(it.s)+ +v):''},f==='s'&&r)};
@@ -385,7 +389,7 @@ $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():d
 (async()=>{db=mkBackend();
  if(!db){st('Local only – sync unavailable');return}
  const t=setTimeout(()=>st('Sync is slow…'),10000);
- db.collection('days').onSnapshot(s=>{clearTimeout(t);docs={};s.docs.forEach(d=>docs[d.id]=d.data());rebuild();tick();if(!$('#pn').contains(document.activeElement))rPn();st((MODE==='local'?'Not synced \u2013 connect on the Import tab · ':'Synced · ')+s.size+' days')},e=>st('Sync error: '+e.code));db.doc('cfg/theme').onSnapshot(s=>{TS=s.exists?s.data():null;applyTh();if(!$('#pn').contains(document.activeElement))rTh()},()=>{});for(const k of['tl','tr','bc'])db.doc('cfg/logo-'+k).onSnapshot(s=>{const d=s.exists?s.data():null;if(d&&vimg(d.d))TLG[k]=d.d;else delete TLG[k];applyTh();if(!$('#pn').contains(document.activeElement))rTh()},()=>{})})();
+ db.collection('days').onSnapshot(s=>{clearTimeout(t);docs={};s.docs.forEach(d=>docs[d.id]=d.data());rebuild();tick();if(!$('#pn').contains(document.activeElement))rPn();st((MODE==='local'?'Not synced \u2013 connect on the Import tab · ':'Synced · ')+s.size+' days')},e=>st('Sync error: '+e.code));db.doc('cfg/theme').onSnapshot(s=>{TS=s.exists?s.data():null;applyTh();if(!$('#pn').contains(document.activeElement))rTh()},()=>{});for(const k of['tl','tr','bc'])db.doc('cfg/logo-'+k).onSnapshot(s=>{const d=s.exists?s.data():null;if(d&&vimg(d.d))TLG[k]=d.d;else delete TLG[k];applyTh();if(!$('#pn').contains(document.activeElement))rTh()},()=>{});db.collection('profiles').onSnapshot(s=>{PR={};s.docs.forEach(d=>{const v=d.data();if(v&&typeof v.n==='string')PR[d.id]={n:cleanN(v.n)||'Profile',h:nh(v.h)}});rPn();tick()},()=>{});setTimeout(migP,4000)})();
 applyTh();setInterval(tick,250);
 try{const wl=()=>navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});wl();document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&wl())}catch(e){}
 </script></body></html>
