@@ -117,7 +117,7 @@ textarea{width:100%;height:110px;padding:8px 10px}
  <section class="tp on" id="t-tm">
   <div class="card">
    <div class="row" style="margin-top:0"><label class="lab">Day <select id="dy"></select></label><label class="tg"><input type="checkbox" id="rip"> Shift later items too (delay)</label><label class="tg"><input type="checkbox" id="hf"> Hide items filtered out <span id="hfn"></span></label><label class="tg"><input type="checkbox" id="rp"> Replay the weekend when nothing is coming up</label><button id="rsu" hidden></button></div>
-   <p class="sub" style="margin:0">Times here are Adelaide event time. Changes save instantly and update every open clock. Changing a start keeps the duration. Faded rows are hidden by this device's filters; tick “Hide items filtered out” to remove them from this list.</p>
+   <p class="sub" style="margin:0"><span id="evn">Times here are Adelaide event time.</span> Changes save instantly and update every open clock. Changing a start keeps the duration. Faded rows are hidden by this device's filters; tick “Hide items filtered out” to remove them from this list.</p>
    <p class="sub" id="rpi" style="margin:0;color:var(--y)" hidden></p>
   </div>
   <div class="card" id="ml"></div>
@@ -143,9 +143,11 @@ textarea{width:100%;height:110px;padding:8px 10px}
  </section>
  <section class="tp" id="t-lk">
   <div class="card"><h4>Clock Time Zone</h4>
-   <p class="sub">Sets the time shown on the clock and in the upcoming list. Countdowns stay exact whatever you pick. Schedule times are still entered in Adelaide event time.</p>
+   <p class="sub">Sets the time shown on the clock and in the upcoming list. Countdowns stay exact whatever you pick, as long as the setting below is on Adelaide event time.</p>
    <div class="row"><select id="tzs"></select><span class="ims" id="tzn"></span></div>
    <div class="ims" id="syn"></div>
+   <div class="row"><label class="lab">Schedule times are in <select id="evz"><option value="event">Adelaide event time (default)</option><option value="clock">The clock’s time zone above</option></select></label></div>
+   <p class="sub" id="evzn"></p>
   </div>
   <div class="card"><h4>Time Display</h4>
    <p class="sub">Show the current time as digits, as a clock with hands, or both side by side. Resize the clock face on the sizes sliders below.</p>
@@ -215,7 +217,7 @@ const TZ='Australia/Adelaide',$=s=>document.querySelector(s),pad=n=>String(n).pa
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Math.random().toString(36).slice(2,8);
 const m=t=>{const a=t.split(':');return a[0]*60+ +a[1]},hm=x=>{x=((x%1440)+1440)%1440;return pad(x/60|0)+':'+pad(x%60)};
-const fm=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const mkFm=z=>new Intl.DateTimeFormat('en-GB',{...(z?{timeZone:z}:{}),hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});let fm=mkFm(TZ),EZ=TZ;const setEZ=z=>{if(z===EZ)return false;EZ=z;fm=mkFm(z);return true};
 function wall(ms){const p={};for(const x of fm.formatToParts(ms))p[x.type]=+x.value;return p}
 function off(ms){const p=wall(ms);return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-Math.floor(ms/1000)*1000}
 function ts(d,t){const[y,mo,da]=d.split('-').map(Number),[h,mi]=t.split(':').map(Number),g=Date.UTC(y,mo-1,da,h,mi);let r=g-off(g-37800000);return g-off(r)}
@@ -356,11 +358,11 @@ let TH=null,DTF=null,DTS=null,TLG={};const vimg=x=>typeof x==='string'&&/^data:i
 function lgs(t){let L;if(P.loc&&P.lt)L=t.logos&&typeof t.logos==='object'?t.logos:{tl:t.logo,tr:t.logo};else L=Object.keys(TLG).length?TLG:{tl:t.logo,tr:t.logo};return{tl:vimg(L.tl),tr:vimg(L.tr),bc:vimg(L.bc)}}const FL={},hmz=ms=>DTF?DTF.format(ms):'';
 function fam(v){v=String(v||'');if(v.startsWith('custom:')){const n=v.slice(7).replace(/[^\w \-]/g,'').trim();return n?'"'+n+'",Arial,sans-serif':FONTS.arial.f}return(FONTS[v]||FONTS.arial).f}
 function needFont(v){const o=FONTS[v];if(o&&o.g&&!FL[v]){FL[v]=1;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+o.g+'&display=swap';document.head.appendChild(l)}}
-function eth(){const t=P.loc&&P.lt?P.lt:TS||{},f=t.f||{},ok=x=>typeof x==='string'&&x;return{on:t.on!==false,logos:lgs(t),c:{...DC,...(t.c||{})},tz:ok(t.tz)?t.tz:DT,z:zc(t.z),an:['digital','both','analog'].includes(t.an)?t.an:'digital',h:t.h==='12'?'12':'24',fit:['off','shrink','fill'].includes(t.fit)?t.fit:'shrink',f:{n:ok(f.n)?f.n:'arial',t:ok(f.t)?f.t:'arial'}}}
+function eth(){const t=P.loc&&P.lt?P.lt:TS||{},f=t.f||{},ok=x=>typeof x==='string'&&x;return{on:t.on!==false,logos:lgs(t),c:{...DC,...(t.c||{})},tz:ok(t.tz)?t.tz:DT,z:zc(t.z),an:['digital','both','analog'].includes(t.an)?t.an:'digital',h:t.h==='12'?'12':'24',sz:t.sz==='clock'?'clock':'event',fit:['off','shrink','fill'].includes(t.fit)?t.fit:'shrink',f:{n:ok(f.n)?f.n:'arial',t:ok(f.t)?f.t:'arial'}}}
 function mkDTF(tz,sec,h12){const o=h12?{hour:'numeric',minute:'2-digit',...(sec?{second:'2-digit'}:{}),hour12:true}:{hour:'2-digit',minute:'2-digit',...(sec?{second:'2-digit'}:{}),hourCycle:'h23'},L=h12?'en-US':'en-GB';try{return new Intl.DateTimeFormat(L,tz==='device'?o:{...o,timeZone:tz})}catch(e){return new Intl.DateTimeFormat(L,o)}}
 function setLogo(e,src,on,cls){e.textContent='';if(!on||!src)return;const i=new Image();i.className=cls;i.alt='';i.src=src;e.appendChild(i)}
-function applyTh(){const t=eth(),s=document.documentElement.style;TH=t;document.documentElement.dataset.an=t.an;DTF=mkDTF(t.tz,0,t.h==='12');DTS=mkDTF(t.tz,1,t.h==='12');for(const k in t.c)s.setProperty('--'+k,t.c[k]);s.setProperty('--fn',fam(t.f.n));s.setProperty('--ft',fam(t.f.t));for(const k in t.z)s.setProperty('--z'+k,t.z[k]*AF);needFont(t.f.n);needFont(t.f.t);setLogo($('#l1'),t.logos.tl,t.on,'lg');setLogo($('#l2'),t.logos.tr,t.on,'lg');setLogo($('#l3'),t.logos.bc,t.on,'lg');document.querySelectorAll('.ml1').forEach(e=>setLogo(e,t.logos.tl,t.on,'mlg'));document.querySelectorAll('.ml2').forEach(e=>setLogo(e,t.logos.tr,t.on,'mlg'));document.querySelectorAll('.ml3').forEach(e=>setLogo(e,t.logos.bc,t.on,'mlg'));tick();fitSoon()}
-function rTh(){const t=eth();$('#ans').value=t.an;$('#hcs').value=t.h;$('#fit').value=t.fit;for(const k of['tl','tr','bc']){const e=$('#th-'+k);e.textContent='';if(t.logos[k]){const i=new Image();i.alt='';i.src=t.logos[k];e.appendChild(i)}else e.textContent='None'}$('#lgon').checked=t.on;$('#loc').checked=!!P.loc;
+function applyTh(){const t=eth(),s=document.documentElement.style;TH=t;document.documentElement.dataset.an=t.an;if(setEZ(t.sz==='clock'?(t.tz==='device'?'':t.tz):TZ))rebuild();{const n=document.getElementById('evn');if(n)n.textContent=t.sz==='clock'?'Times here are in the clock\u2019s time zone (set on the Display tab).':'Times here are Adelaide event time.'}DTF=mkDTF(t.tz,0,t.h==='12');DTS=mkDTF(t.tz,1,t.h==='12');for(const k in t.c)s.setProperty('--'+k,t.c[k]);s.setProperty('--fn',fam(t.f.n));s.setProperty('--ft',fam(t.f.t));for(const k in t.z)s.setProperty('--z'+k,t.z[k]*AF);needFont(t.f.n);needFont(t.f.t);setLogo($('#l1'),t.logos.tl,t.on,'lg');setLogo($('#l2'),t.logos.tr,t.on,'lg');setLogo($('#l3'),t.logos.bc,t.on,'lg');document.querySelectorAll('.ml1').forEach(e=>setLogo(e,t.logos.tl,t.on,'mlg'));document.querySelectorAll('.ml2').forEach(e=>setLogo(e,t.logos.tr,t.on,'mlg'));document.querySelectorAll('.ml3').forEach(e=>setLogo(e,t.logos.bc,t.on,'mlg'));tick();fitSoon()}
+function rTh(){const t=eth();$('#evz').value=t.sz;$('#evzn').textContent=t.sz==='clock'?'Every session now starts at the time written in the schedule, read as this clock\u2019s time. Handy for testing and replays, but real event countdowns will be wrong unless the clock\u2019s zone is Adelaide.':'Schedule times are read as Adelaide time, so countdowns are always exact.';$('#ans').value=t.an;$('#hcs').value=t.h;$('#fit').value=t.fit;for(const k of['tl','tr','bc']){const e=$('#th-'+k);e.textContent='';if(t.logos[k]){const i=new Image();i.alt='';i.src=t.logos[k];e.appendChild(i)}else e.textContent='None'}$('#lgon').checked=t.on;$('#loc').checked=!!P.loc;
  $('#cols').innerHTML=Object.keys(CL).map(k=>`<label class="sw"><input type="color" data-k="${k}" value="${esc(t.c[k])}"><span>${CL[k]}</span></label>`).join('');
  $('#tzs').innerHTML=TZL.map(([v,l])=>`<option value="${esc(v)}" ${v===t.tz?'selected':''}>${esc(l)}</option>`).join('')+(TZL.some(x=>x[0]===t.tz)?'':`<option value="${esc(t.tz)}" selected>${esc(t.tz)}</option>`);
  for(const[r,sel,inp]of[['n','#fnn','#fnc'],['t','#fnt','#ftc']]){const v=t.f[r],cu=v.startsWith('custom:');$(sel).innerHTML=Object.entries(FONTS).map(([k,o])=>`<option value="${k}" ${k===v?'selected':''}>${esc(o.n)}</option>`).join('')+`<option value="custom" ${cu?'selected':''}>Custom (installed on this device)</option>`;$(inp).hidden=!cu;if(document.activeElement!==$(inp))$(inp).value=cu?v.slice(7):''}
@@ -377,6 +379,7 @@ function fit(im){const w=im.naturalWidth||300,h=im.naturalHeight||100;for(const 
 $('#szs').oninput=e=>{const k=e.target.dataset.z;if(!k)return;document.documentElement.style.setProperty('--z'+k,e.target.value/100*AF);fitSoon();e.target.parentNode.querySelector('output').textContent=e.target.value+'%'};
 $('#szs').onchange=e=>{const k=e.target.dataset.z,v=e.target.value/100;if(k)saveTh(t=>{t.z[k]=v})};
 $('#rz').onclick=()=>saveTh(t=>{t.z={...DZ}});
+$('#evz').onchange=e=>{const v=e.target.value;saveTh(t=>{t.sz=v})};
 $('#hcs').onchange=e=>{const v=e.target.value;saveTh(t=>{t.h=v})};
 $('#fit').onchange=e=>{const v=e.target.value;saveTh(t=>{t.fit=v})};
 $('#ans').onchange=e=>{const v=e.target.value;saveTh(t=>{t.an=v})};
