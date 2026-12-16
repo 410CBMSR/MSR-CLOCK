@@ -226,13 +226,10 @@ html[data-ol="1"] .top{margin-bottom:calc(var(--olw,2px) + 4px)}html[data-ol="1"
    <div class="row"><label class="lab">Distance <input type="range" id="txsd" min="0" max="10" step="1" style="width:110px"> <output id="txsdv"></output></label><label class="lab">Blur <input type="range" id="txsb" min="0" max="10" step="1" style="width:110px"> <output id="txsbv"></output></label><label class="lab">Opacity <input type="range" id="txsa" min="0" max="100" step="5" style="width:110px"> <output id="txsav"></output></label></div>
   </div>
   <div class="card"><h4>Outlines</h4>
-   <p class="sub">Draw a box around each part of the clock face, in the same colour as its text or one custom colour for all.</p>
+   <p class="sub">Draw a box around each part of the clock face, in the same colour as its text or one custom colour for all. Fills are always a darker shade of the outline colour so text stays readable.</p>
    <div class="row"><label class="tg"><input type="checkbox" id="olon"> Outline features</label><select id="olm"><option value="text">Same colour as each feature’s text</option><option value="custom">One custom colour for all</option></select><input type="color" id="olc" title="Outline colour"><label class="lab">Thickness <input type="range" id="olw" min="1" max="8" step="1" style="width:120px"> <output id="olwv"></output></label></div>
-   <div class="row" id="olf" style="flex-wrap:wrap"></div>
-  </div>
-  <div class="card"><h4>Outline Style</h4>
-   <p class="sub">Change how the outline boxes look. Fills are always a darker shade of the outline colour so text stays readable.</p>
    <div class="row"><label class="lab">Line style <select id="ols"><option value="solid">Solid</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option><option value="double">Double (min 3 px)</option></select></label><label class="lab">Fill <select id="ofs"><option value="none">None</option><option value="solid">Solid</option><option value="gradient">Fade (top to bottom)</option><option value="stripes">Diagonal stripes</option><option value="dots">Dots</option></select></label><label class="lab">Fill strength <input type="range" id="ofd" min="8" max="45" step="1" style="width:120px"> <output id="ofdv"></output></label></div>
+   <div class="row" id="olf" style="flex-wrap:wrap"></div>
   </div>
   <div class="card"><h4>Logos &amp; Background Image</h4>
    <p class="sub">Import up to three images: top left, top right and bottom centre. PNG, JPG, SVG or WebP; transparent PNGs work best. Each is shrunk to fit before it is saved.</p>
