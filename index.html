@@ -116,8 +116,9 @@ textarea{width:100%;height:110px;padding:8px 10px}
  </div>
  <section class="tp on" id="t-tm">
   <div class="card">
-   <div class="row" style="margin-top:0"><label class="lab">Day <select id="dy"></select></label><label class="tg"><input type="checkbox" id="rip"> Shift later items too (delay)</label></div>
-   <p class="sub" style="margin:0">Times here are Adelaide event time. Changes save instantly and update every open clock. Changing a start keeps the duration. Faded rows are hidden by this device's filters.</p>
+   <div class="row" style="margin-top:0"><label class="lab">Day <select id="dy"></select></label><label class="tg"><input type="checkbox" id="rip"> Shift later items too (delay)</label><label class="tg"><input type="checkbox" id="hf"> Hide items filtered out <span id="hfn"></span></label><label class="tg"><input type="checkbox" id="rp"> Replay the weekend when nothing is coming up</label></div>
+   <p class="sub" style="margin:0">Times here are Adelaide event time. Changes save instantly and update every open clock. Changing a start keeps the duration. Faded rows are hidden by this device's filters; tick “Hide items filtered out” to remove them from this list.</p>
+   <p class="sub" id="rpi" style="margin:0;color:var(--y)" hidden></p>
   </div>
   <div class="card" id="ed"></div>
   <div class="card"><h4>Add an Item to This Day</h4>
@@ -259,7 +260,7 @@ let OFF=0,SYNCFB=null,SM=[],SRC='',ERR=0,SYNN=0;const now=()=>Date.now()+OFF;
 const DEV=(()=>{try{let d=localStorage.getItem('msrdev');if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem('msrdev',d)}return d}catch(e){return Math.random().toString(36).slice(2,10)}})();
 async function smpDate(){const t0=Date.now(),r=await fetch(location.href.split('#')[0].split('?')[0],{method:'HEAD',cache:'no-store'}),t1=Date.now(),a=+r.headers.get('age')||0,D=Date.parse(r.headers.get('date')||'');if(isNaN(D)||a>0)throw 0;return{lo:D-t1,hi:D+1000-t0,s:'web server'}}
 function applySM(){const cut=Date.now()-30*60000;SM=SM.filter(x=>x.t>cut).slice(-14);let l=SM.slice();while(l.length>1&&Math.max(...l.map(x=>x.lo))>Math.min(...l.map(x=>x.hi)))l.shift();if(!l.length)return;const lo=Math.max(...l.map(x=>x.lo)),hi=Math.min(...l.map(x=>x.hi));OFF=lo<=hi?(lo+hi)/2:(l[0].lo+l[0].hi)/2;ERR=lo<=hi?(hi-lo)/2:(l[0].hi-l[0].lo)/2;SRC=l[l.length-1].s;rSyn()}
-function rSyn(){const e=document.getElementById('syn');if(!e)return;if(!SRC){e.textContent=SYNN?'Time source: this device’s own clock (no time server reachable)':'Time source: checking…';return}const o=OFF/1000,a=Math.abs(o);e.textContent='Time source: '+SRC+' ±'+Math.max(1,Math.round(ERR))+' ms – this device is '+(a<.05?'in step':a.toFixed(1)+' s '+(o<0?'fast':'slow'))}
+function rSyn(){const e=document.getElementById('syn');if(!e)return;if(!SRC){e.textContent=SYNN?'Time source: this device’s own clock (no time server reachable)':'Time source: checking…';return}const o=OFF/1000,a=Math.abs(o);e.textContent='Time source: '+SRC+' \u00b1'+Math.max(1,Math.round(ERR))+' ms \u00b7 this device\u2019s own clock is '+(a<.05?'in step':a.toFixed(1)+' s '+(o<0?'fast':'slow')+', corrected automatically')}
 async function timeSync(n){SYNN++;let fails=0;for(let i=0;i<n;i++){let s=null;try{if(SYNCFB&&fails<2)s=await SYNCFB()}catch(e){fails++}if(!s){try{s=await smpDate()}catch(e){}}if(s){s.t=Date.now();SM.push(s);applySM()}await new Promise(r=>setTimeout(r,i<n-1?230:0))}rSyn()}
 function clockLoop(){try{tick()}catch(e){}setTimeout(clockLoop,1000-now()%1000+12)}
 let db=null,docs={},all=[],curDay='',P=loadP(),Q={};
@@ -273,10 +274,11 @@ function putP(id,n,h){PR[id]={n,h};if(!db)return;Q['pr'+id]=(Q['pr'+id]||Promise
 function migP(){if(P.mig||!db)return;P.mig=1;saveP();const l=P.p||{};for(const n of Object.keys(l)){const h=nh(l[n].h);if(n==='Default'&&!h.length)continue;const id=n==='Default'?'default':'p-'+slug(n);if(!PR[id])putP(id,cleanN(n)||n,h)}}
 const st=s=>{const e=$('#st');e.textContent=s;e.className=/fail|error|slow|nothing|could not|too large|not synced/i.test(s)?'warn':''};
 function vis(i){const h=hid();return i.src==='t'?!h.has(i.k==='meal'?'Meals':'Travel'):i.cat.split(' & ').some(c=>!h.has(c))}
-function rebuild(){all=[];for(const[id,d]of Object.entries(docs))for(const it of d.items||[])all.push({...it,src:d.src,date:d.date,doc:id,a:ts(d.date,it.s),b:it.e?ts(d.date,it.e):0});all.sort((x,y)=>x.a-y.a)}
+let SHK=0,RAWL=0;const addD=(d,n)=>{const[y,m,a]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,a+n)).toISOString().slice(0,10)},wantK=n=>P.rp===0||!RAWL||RAWL>=n?0:Math.ceil((n-RAWL)/6048e5);
+function rebuild(){RAWL=0;for(const d of Object.values(docs))for(const it of d.items||[]){const e=ts(d.date,it.e||it.s);if(e>RAWL)RAWL=e}SHK=wantK(now());all=[];for(const[id,d]of Object.entries(docs)){const dd=SHK?addD(d.date,7*SHK):d.date;for(const it of d.items||[])all.push({...it,src:d.src,date:d.date,dd,doc:id,a:ts(dd,it.s),b:it.e?ts(dd,it.e):0})}all.sort((x,y)=>x.a-y.a)}
 const hmm=ms=>{const m=Math.max(0,Math.ceil(ms/60000));return pad(m/60|0)+':'+pad(m%60)};
 const hms=ms=>{let s=Math.max(0,Math.floor(ms/1000));return pad(s/3600|0)+':'+pad(s/60%60|0)+':'+pad(s%60)};
-function tick(){const n=now(),p=wall(n);$('#now').textContent=DTS?DTS.format(n):pad(p.hour)+':'+pad(p.minute)+':'+pad(p.second);if(!$('#pn').hidden)$('#tzn').textContent='Clock shows '+$('#now').textContent;
+function tick(){const n=now(),p=wall(n);if(wantK(n)!==SHK)rebuild();$('#now').textContent=DTS?DTS.format(n):pad(p.hour)+':'+pad(p.minute)+':'+pad(p.second);if(!$('#pn').hidden)$('#tzn').textContent='Clock shows '+$('#now').textContent;
  if(document.documentElement.dataset.an!=='digital'){const q=$('#now').textContent.split(':').map(Number);if(q.length===3){$('#hrH').setAttribute('transform','rotate('+(q[0]%12+q[1]/60)*30+')');$('#hrM').setAttribute('transform','rotate('+(q[1]+q[2]/60)*6+')');$('#hrS').setAttribute('transform','rotate('+q[2]*6+')')}}
  const v=all.filter(vis),S=v.filter(i=>i.src==='s'),many=new Set(S.flatMap(i=>i.cat.split(' & '))).size>1,lab=i=>(many&&i.cat?i.cat+' – ':'')+i.name;
  const nx=S.find(i=>i.a>n),ru=S.filter(i=>i.a<=n&&i.b>n),g=v.find(i=>i.a>n&&((i.src==='t'&&i.k!=='meal')||(i.src==='s'&&/brief/i.test(i.name)))),c=v.find(i=>i.a>n&&i.k==='meal');
@@ -284,8 +286,8 @@ function tick(){const n=now(),p=wall(n);$('#now').textContent=DTS?DTS.format(n):
  $('#run').textContent=ru.map(i=>'NOW: '+i.name+' – ends in '+hms(i.b-n)).join('   ');
  for(const[el,i]of[['#g',g],['#c',c]]){$(el+' b').textContent=i?hmm(i.a-n):'--:--';$(el+' small').textContent=i?(el==='#c'?i.name:lab(i)):(el==='#g'?'Next Briefing':'')}
  const td=p.year+'-'+pad(p.month)+'-'+pad(p.day),tm=new Date(Date.UTC(p.year,p.month-1,p.day+1)).toISOString().slice(0,10),pcl=i=>/paddock clos/i.test(i.name),
-  L=v.filter(i=>i.date===td&&i.a>n&&!pcl(i)).slice(0,6).map(i=>hmz(i.a)+' '+i.name),pc=v.find(i=>i.date===td&&i.a>n&&pcl(i)),po=v.find(i=>i.date===tm&&/paddock open/i.test(i.name));
- $('#up').textContent=[...L,pc&&hmz(pc.a)+' '+pc.name,po&&'Tomorrow '+hmz(po.a)+' '+po.name].filter(Boolean).join('   ·   ')}
+  L=v.filter(i=>i.dd===td&&i.a>n&&!pcl(i)).slice(0,6).map(i=>hmz(i.a)+' '+i.name),pc=v.find(i=>i.dd===td&&i.a>n&&pcl(i)),po=v.find(i=>i.dd===tm&&/paddock open/i.test(i.name));
+ {const ut=[...L,pc&&hmz(pc.a)+' '+pc.name,po&&'Tomorrow '+hmz(po.a)+' '+po.name].filter(Boolean).join('   ·   ');$('#up').textContent=SHK?'REPLAY · '+ut:ut}}
 function save(id){rebuild();tick();rPn();if(!db)return;const d=docs[id];Q[id]=(Q[id]||Promise.resolve()).then(()=>d?db.doc('days/'+id).set(d):db.doc('days/'+id).delete()).catch(e=>st('Save failed ('+(e.code||e.message)+') – you may be view-only'))}
 function mut(id,iid,fn,rip){const d=JSON.parse(JSON.stringify(docs[id])),it=d.items.find(x=>x.id===iid);if(!it)return;const o=m(it.s),oe=it.e?m(it.e):null;fn(it,o,oe);const dl=m(it.s)-o;
  if(rip&&dl)for(const x of d.items)if(x!==it&&m(x.s)>=o){x.s=hm(m(x.s)+dl);if(x.e)x.e=hm(m(x.e)+dl)}
@@ -296,10 +298,10 @@ function rPn(){if($('#pn').hidden)return;const h=hid(),at=[...new Set(all.filter
  $('#flt').innerHTML=at.length?at.map(chip).join(''):'<span class="sub">Import an event schedule to list its series here.</span>';
  $('#flt2').innerHTML=['Travel','Meals'].map(chip).join('');
  $('#pf').innerHTML=Object.entries(plist()).sort((a,b)=>a[0]==='default'?-1:b[0]==='default'?1:a[1].n.localeCompare(b[1].n)).map(([k,v])=>`<option value="${esc(k)}" ${k===curId()?'selected':''}>${esc(v.n)}</option>`).join('');$('#delp').disabled=curId()==='default';
- const ds=[...new Set(all.map(i=>i.date))].sort();if(!ds.includes(curDay))curDay=ds.find(d=>d>=(q=>q.year+'-'+pad(q.month)+'-'+pad(q.day))(wall(now())))||ds[0]||'';
- $('#dy').innerHTML=ds.map(d=>`<option value="${d}" ${d===curDay?'selected':''}>${dlab(d)}</option>`).join('');
- const rows=all.filter(i=>i.date===curDay);
- $('#ed').innerHTML=rows.length?rows.map(i=>{const lb=i.cat||(i.k==='meal'?'Meal':'Travel'),tg=lb.split(' & ')[0];return `<div class="er${vis(i)?'':' dim'}" data-d="${esc(i.doc)}" data-i="${esc(i.id)}"><div class="ln1"><span class="tag" title="${esc(lb)}" style="background:hsl(${hue(tg)} 55% 62%)">${esc(lb)}</span><input data-f="name" aria-label="Name" value="${esc(i.name)}"></div><div class="ln2"><label>Start<input type="time" data-f="s" value="${esc(i.s)}"></label><label>End<input type="time" data-f="e" value="${esc(i.e)}"></label><label>Mins<input type="number" min="0" data-f="d" value="${i.e?m(i.e)-m(i.s):''}"></label><div class="acts"><button data-sh="-5" aria-label="5 minutes earlier">&minus;5</button><button data-sh="5" aria-label="5 minutes later">+5</button><button data-x="1" aria-label="Delete item">&#10005;</button></div></div></div>`}).join(''):'<p class="sub" style="margin:0">Nothing on this day yet. Import a schedule or add an item below.</p>';
+ const ds=[...new Set(all.map(i=>i.date))].sort();const DD={};all.forEach(i=>DD[i.date]=i.dd);if(!ds.includes(curDay))curDay=ds.find(d=>(DD[d]||d)>=(q=>q.year+'-'+pad(q.month)+'-'+pad(q.day))(wall(now())))||ds[0]||'';
+ $('#dy').innerHTML=ds.map(d=>`<option value="${d}" ${d===curDay?'selected':''}>${dlab(d)}${SHK&&DD[d]?' \u00b7 replays '+dlab(DD[d]).slice(0,3)+' '+DD[d].slice(8)+'-'+DD[d].slice(5,7):''}</option>`).join('');
+ const dayRows=all.filter(i=>i.date===curDay),nhid=dayRows.filter(i=>!vis(i)).length,rows=P.hf?dayRows.filter(vis):dayRows;$('#hf').checked=!!P.hf;$('#rp').checked=P.rp!==0;$('#rpi').hidden=!SHK;$('#rpi').textContent=SHK?'Replay mode: every session has finished, so this event is replayed on the matching days of the current week ('+(SHK*7)+' days later). Edits here still change the real schedule.':'';$('#hfn').textContent=nhid?'('+nhid+(P.hf?' hidden)':' faded)'):'';
+ $('#ed').innerHTML=rows.length?rows.map(i=>{const lb=i.cat||(i.k==='meal'?'Meal':'Travel'),tg=lb.split(' & ')[0];return `<div class="er${vis(i)?'':' dim'}" data-d="${esc(i.doc)}" data-i="${esc(i.id)}"><div class="ln1"><span class="tag" title="${esc(lb)}" style="background:hsl(${hue(tg)} 55% 62%)">${esc(lb)}</span><input data-f="name" aria-label="Name" value="${esc(i.name)}"></div><div class="ln2"><label>Start<input type="time" data-f="s" value="${esc(i.s)}"></label><label>End<input type="time" data-f="e" value="${esc(i.e)}"></label><label>Mins<input type="number" min="0" data-f="d" value="${i.e?m(i.e)-m(i.s):''}"></label><div class="acts"><button data-sh="-5" aria-label="5 minutes earlier">&minus;5</button><button data-sh="5" aria-label="5 minutes later">+5</button><button data-x="1" aria-label="Delete item">&#10005;</button></div></div></div>`}).join(''):'<p class="sub" style="margin:0">'+(nhid?'Everything on this day is hidden by this device\u2019s filters.':'Nothing on this day yet. Import a schedule or add an item below.')+'</p>';
  const cnt=s=>{const d=Object.values(docs).filter(x=>x.src===s);return d.length?'Loaded: '+d.reduce((a,x)=>a+(x.items||[]).length,0)+' items over '+d.length+' days':'Nothing loaded yet'};
  $('#ims1').textContent=cnt('s');$('#ims2').textContent=cnt('t')}
 $('#t-vw').onchange=e=>{const a=e.target.dataset.a;if(!a)return;const s=hid(),id=curId();e.target.checked?s.delete(a):s.add(a);putP(id,plist()[id].n,[...s]);rPn();tick()};
@@ -310,6 +312,8 @@ $('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)showTab(b.dataset
 $('#pf').onchange=e=>{P.sel=e.target.value;saveP();rPn();tick()};
 $('#addp').onclick=()=>{const n=cleanN($('#npn').value);if(!n)return;const l=plist();let id=Object.keys(l).find(k=>l[k].n.toLowerCase()===n.toLowerCase());if(!id){id='p-'+slug(n);if(l[id])id+='-'+rid();putP(id,n,[])}P.sel=id;saveP();$('#npn').value='';rPn();tick()};
 $('#delp').onclick=()=>{const id=curId();if(id==='default')return;delete PR[id];if(db)db.doc('profiles/'+id).delete().catch(e=>st('Delete failed ('+(e.code||e.message)+')'));P.sel='default';saveP();rPn();tick()};
+$('#rp').onchange=e=>{P.rp=e.target.checked?1:0;saveP();rebuild();tick();rPn()};
+$('#hf').onchange=e=>{P.hf=e.target.checked?1:0;saveP();rPn()};
 $('#dy').onchange=e=>{curDay=e.target.value;rPn()};
 $('#ed').onchange=e=>{const f=e.target.dataset.f,tr=e.target.closest('.er'),v=e.target.value,r=$('#rip').checked;if(!f)return;
  mut(tr.dataset.d,tr.dataset.i,(it,o,oe)=>{if(f==='name')it.name=v||it.name;else if(f==='s'){if(!v)return;it.s=v;if(oe!=null)it.e=hm(m(v)+oe-o)}else if(f==='e')it.e=v;else it.e=+v>0?hm(m(it.s)+ +v):''},f==='s'&&r)};
