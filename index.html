@@ -129,6 +129,7 @@ html[data-olf="dots"] .olb{background:radial-gradient(circle,var(--fl) 30%,trans
 .olb:empty:not(img){background:none!important}
 #clk{position:relative;z-index:1}.tfx{-webkit-text-stroke:var(--tsw,0px) var(--tsc,#000);paint-order:stroke fill;stroke-linejoin:round;text-shadow:var(--tss,none);letter-spacing:var(--tsl,0px)}.tfx .dg,.tfx .dc{letter-spacing:0;margin:0 calc(var(--tsl,0px)/2)}.tfx .u{margin-left:calc(.06em + var(--tsl,0px))}
 button.arm{background:#b91c1c;color:#fff;border-color:#b91c1c}
+#now,#face,#y,#yl{user-select:none;-webkit-user-select:none}
 #bgp{position:relative;width:260px;max-width:100%;aspect-ratio:16/9;overflow:hidden;background:#000;border:1px solid #555;border-radius:6px;touch-action:none;cursor:grab;margin:4px 0}
 #bgpi{position:absolute;inset:0;background:center/cover no-repeat;pointer-events:none}
 #bgp i{position:absolute;left:0;right:0;text-align:center;font:700 10px/1 sans-serif;font-style:normal;pointer-events:none;text-shadow:0 0 3px #000}
@@ -625,6 +626,7 @@ async function imp(src,txt){const Y=(Object.values(docs)[0]||{date:String(new Da
 async function fileImp(src,f){if(!f)return;st('Reading '+f.name+'…');try{await imp(src,/\.pdf$/i.test(f.name)?await pdfText(f):await f.text())}catch(e){st('Could not read file – paste its text below instead')}}
 $('#f1').onchange=e=>fileImp('s',e.target.files[0]);$('#f2').onchange=e=>fileImp('t',e.target.files[0]);
 $('#p1').onclick=()=>imp('s',$('#pt').value);$('#p2').onclick=()=>imp('t',$('#pt').value);
+for(const q of['#now','#face','#y','#yl'])$(q).addEventListener('dblclick',()=>{getSelection&&getSelection().removeAllRanges();$('#pn').hidden=false;showTab('im')});
 $('#op').onclick=()=>{$('#pn').hidden=false;showTab(all.length?TAB:'im')};$('#cl').onclick=()=>$('#pn').hidden=true;
 $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
 (async()=>{db=mkBackend();
