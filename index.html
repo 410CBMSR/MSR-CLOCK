@@ -286,6 +286,14 @@ html[data-ol="1"] .top{margin-bottom:calc(var(--olw,2px) + 4px)}html[data-ol="1"
    <div class="row"><textarea id="pt" placeholder="Paste schedule text here"></textarea></div>
    <div class="row"><button id="p1">Import as event schedule</button><button id="p2">Import as travel schedule</button></div>
   </details>
+  <div class="card" id="bkc"><h4>Backup &amp; Offline Use</h4>
+   <p class="sub">Move a finished set-up (schedule, colours, logos, background, profiles) to a screen that has no internet. Do the set-up once on a working device, export it, then copy the file to each screen on a USB stick.</p>
+   <div class="row"><button id="bkx" type="button">Export data file</button><label class="lab">Import data file <input type="file" id="bki" accept=".json,application/json"></label></div>
+   <div class="row"><button id="bko" type="button">Export offline copy (app + data in one file)</button></div>
+   <p class="sub">The offline copy is a single page that opens by double-clicking it, with no internet and no server. The first time it opens on a screen it loads its built-in data. Make a new copy whenever the set-up changes.</p>
+   <div class="row"><label class="lab"><input type="checkbox" id="bkf"> Run this device offline (no internet sync)</label></div>
+   <p class="sub" id="bks"></p>
+  </div>
   <div class="card"><h4>Clear Events</h4>
    <p class="sub">Removes events from every device. Use it to start a new event from scratch.</p>
    <div class="row"><label class="lab"><input type="checkbox" id="clkp"> Keep items I added by hand</label></div>
@@ -359,17 +367,21 @@ function parseTeam(t,Y){t=t.replace(/\s+/g,' ');const T='(\\d{1,2}:\\d{2} ?[AP]M
 const CFG={url:'https://msr-clock-default-rtdb.firebaseio.com',room:'123456'};let MODE='local';
 const fix=d=>{if(d&&typeof d==='object'&&d.src&&!d.items)d.items=[];return d};
 function mkDb(listen,write){return{collection:n=>({onSnapshot:(cb,er)=>listen(n,t=>cb({docs:Object.entries(t||{}).map(([id,d])=>({id,data:()=>fix(d)})),size:Object.keys(t||{}).length}),er)}),doc:p=>({set:v=>write(p,v),delete:()=>write(p,null),onSnapshot:(cb,er)=>listen(p,t=>cb({exists:t!=null,data:()=>t}),er)})}}
+let TREE=()=>({});window.MSRSEED=(()=>{try{return JSON.parse(document.getElementById('msrseed').textContent)}catch(e){return null}})();
+const OFFL=(()=>{try{return location.protocol==='file:'||!!window.MSRSEED||localStorage.getItem('msroff')==='1'}catch(e){return false}})();
 function mkBackend(){const QS=new URLSearchParams(location.search);let S={};try{if(QS.get('db')&&QS.get('room'))localStorage.setItem('msrfb',JSON.stringify({url:QS.get('db'),room:QS.get('room')}));S=JSON.parse(localStorage.getItem('msrfb')||'{}')}catch(e){}
  const u=(S.url||CFG.url||'').replace(/\/+$/,''),r=S.room||CFG.room||'';
- if(/^https:\/\/[\w.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(u)&&/^[\w-]{6,}$/.test(r)){MODE='fb';const B=u+'/rooms/'+r;SYNCFB=async()=>{const t0=Date.now(),U=B+'/clk/'+DEV+'.json',w=await fetch(U,{method:'PUT',body:'{".sv":"timestamp"}'}),t1=Date.now();if(!w.ok)throw 0;let v=await w.json();if(typeof v!=='number')v=await(await fetch(U,{cache:'no-store'})).json();if(typeof v!=='number')throw 0;return{lo:v-t1,hi:v-t0,s:'server clock'}};
-  let T=null,es=null;const LS=[],ck='msrc/root',getP=q=>q.split('/').filter(Boolean).reduce((o,k)=>o&&typeof o==='object'?o[k]:undefined,T)??null,
+ if(!OFFL&&/^https:\/\/[\w.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(u)&&/^[\w-]{6,}$/.test(r)){MODE='fb';const B=u+'/rooms/'+r;SYNCFB=async()=>{const t0=Date.now(),U=B+'/clk/'+DEV+'.json',w=await fetch(U,{method:'PUT',body:'{".sv":"timestamp"}'}),t1=Date.now();if(!w.ok)throw 0;let v=await w.json();if(typeof v!=='number')v=await(await fetch(U,{cache:'no-store'})).json();if(typeof v!=='number')throw 0;return{lo:v-t1,hi:v-t0,s:'server clock'}};
+  let T=null,es=null;TREE=()=>T||{};const LS=[],ck='msrc/root',getP=q=>q.split('/').filter(Boolean).reduce((o,k)=>o&&typeof o==='object'?o[k]:undefined,T)??null,
     setP=(q,v)=>{const k=q.split('/').filter(Boolean);if(!k.length){T=v;return}if(!T||typeof T!=='object')T={};let o=T;for(const x of k.slice(0,-1))o=o[x]=o[x]&&typeof o[x]==='object'?o[x]:{};if(v===null)delete o[k[k.length-1]];else o[k[k.length-1]]=v},
     fire=()=>{for(const l of LS){const v=getP(l.p),j=JSON.stringify(v);if(j!==l.j){l.j=j;l.cb(v)}}try{localStorage.setItem(ck,JSON.stringify(T))}catch(e){}};
    try{T=JSON.parse(localStorage.getItem(ck))}catch(e){}
    return mkDb((p,cb,er)=>{LS.push({p,cb,er,j:undefined});if(!es){es=new EventSource(B+'.json');es.addEventListener('put',e=>{const j=JSON.parse(e.data);setP(j.path,j.data);fire()});es.addEventListener('patch',e=>{const j=JSON.parse(e.data);for(const k in j.data)setP((j.path==='/'?'':j.path)+'/'+k,j.data[k]);fire()});es.onerror=()=>LS.forEach(l=>l.er&&l.er({code:'reconnecting…'}))}
     if(T)setTimeout(fire,0)},
    (p,v)=>fetch(B+'/'+p+'.json',{method:v===null?'DELETE':'PUT',body:v===null?undefined:JSON.stringify(v)}).then(x=>{if(!x.ok)throw{code:x.status}}))}
- MODE='local';let T={};try{T=JSON.parse(localStorage.getItem('msrlocal'))||{}}catch(e){}const L=[],get=p=>p.split('/').reduce((o,k)=>o&&o[k],T);
+ MODE='local';let T={};try{T=JSON.parse(localStorage.getItem('msrlocal'))||{}}catch(e){}
+ try{const sd=window.MSRSEED;if(sd&&sd.data&&localStorage.getItem('msrseed')!==String(sd.id)){T=JSON.parse(JSON.stringify(sd.data));localStorage.setItem('msrlocal',JSON.stringify(T));localStorage.setItem('msrseed',String(sd.id))}}catch(e){}
+ TREE=()=>T;const L=[],get=p=>p.split('/').reduce((o,k)=>o&&o[k],T);
  return mkDb((p,cb)=>{const f=()=>cb(get(p)??null);L.push(f);f()},(p,v)=>{const k=p.split('/'),l=k.pop();let o=T;for(const x of k)o=o[x]=o[x]||{};if(v===null)delete o[l];else o[l]=JSON.parse(JSON.stringify(v));try{localStorage.setItem('msrlocal',JSON.stringify(T))}catch(e){}L.forEach(f=>f());return Promise.resolve()})}
 let OFF=0,SYNCFB=null,SM=[],SRC='',ERR=0,SYNN=0;const now=()=>Date.now()+OFF;
 const DEV=(()=>{try{let d=localStorage.getItem('msrdev');if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem('msrdev',d)}return d}catch(e){return Math.random().toString(36).slice(2,10)}})();
@@ -562,6 +574,21 @@ for(const b of document.querySelectorAll('#clS,#clT,#clA')){const L=b.textConten
  pv.onpointerdown=e=>{const b=eth().bg;if(!b.d)return;dr={px:e.clientX,py:e.clientY,x:b.x,y:b.y};pv.setPointerCapture(e.pointerId);pv.style.cursor='grabbing'};
  pv.onpointermove=e=>{if(!dr)return;const r=pv.getBoundingClientRect(),cl=v=>Math.round(Math.max(-100,Math.min(100,v))),x=cl(dr.x+(e.clientX-dr.px)/r.width*100),y=cl(dr.y+(e.clientY-dr.py)/r.height*100);dr.nx=x;dr.ny=y;$('#bgx').value=x;$('#bgy').value=y;bgGeo({...eth().bg,x,y})};
  pv.onpointerup=pv.onpointercancel=()=>{pv.style.cursor='';if(dr&&dr.nx!=null){const x=dr.nx,y=dr.ny;saveTh(t=>{t.bg.x=x;t.bg.y=y})}dr=null}}
+
+{const SK=['days','cfg','profiles'],snap=()=>{const T=TREE()||{},o={};for(const k of SK){const v=T[k];if(v&&typeof v==='object'){o[k]={...v};if(k==='cfg')delete o[k].msg}}return o},
+ dl=(name,txt,type)=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([txt],{type}));a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)},
+ ds=()=>new Date().toISOString().slice(0,10),
+ pack=()=>JSON.stringify({msr:1,id:Date.now().toString(36),when:new Date().toISOString(),data:snap()}),
+ cnt=d=>{const n=Object.keys(d.days||{}).length,p=Object.keys(d.profiles||{}).length,c=d.cfg||{},lg=['logo-tl','logo-tr','logo-bc'].filter(k=>c[k]).length;return n+' day'+(n===1?'':'s')+(c.theme?', display settings':'')+(lg?', '+lg+' logo'+(lg===1?'':'s'):'')+(c.bgimg?', background image':'')+(p?', '+p+' profile'+(p===1?'':'s'):'')};
+ const rb=()=>{$('#bkf').checked=OFFL&&localStorage.getItem('msroff')==='1'||location.protocol==='file:'||!!window.MSRSEED;$('#bkf').disabled=location.protocol==='file:'||!!window.MSRSEED;$('#bks').textContent=location.protocol==='file:'||window.MSRSEED?'This copy of the page always runs offline, on this device only.':MODE==='fb'?'Currently synced through the internet. Importing a data file here replaces the shared schedule on every connected screen.':'Currently on this device only (no sync).'};
+ window.rBk=rb;rb();
+ $('#bkx').onclick=()=>{const d=snap();if(!Object.keys(d.days||{}).length&&!(d.cfg||{}).theme){st('Nothing to export yet');return}dl('MSR-clock-data-'+ds()+'.json',pack(),'application/json');st('Exported '+cnt(d))};
+ $('#bko').onclick=async()=>{try{const u=location.href.split('#')[0].split('?')[0];let h=await(await fetch(u,{cache:'no-store'})).text();const SID='msr'+'seed';h=h.replace(new RegExp('<script id="'+SID+'" type="application/json">[\\s\\S]*?<\\/script>'),'');const j=pack().replace(/<\//g,'<\\/');h=h.replace('</head>','<script id="'+SID+'" type="application/json">'+j+'<\/script>\n</head>');dl('MSR-clock-offline-'+ds()+'.html',h,'text/html');st('Offline copy saved – copy it to each screen and double-click it')}catch(e){st('Could not build the offline copy from here – open the clock from its web link, or use Export data file instead')}};
+ $('#bki').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(x){}
+  if(!o||o.msr!==1||!o.data||typeof o.data!=='object'){st('That is not an MSR clock data file');return}
+  if(!window.confirm('Replace everything on '+(MODE==='fb'?'every connected screen':'this device')+' with this file ('+cnt(o.data)+')?'))return;
+  try{const cur=snap(),W=[];for(const k of SK){const nv=o.data[k]||{},ov=cur[k]||{};for(const id of Object.keys(ov))if(!(id in nv))W.push(db.doc(k+'/'+id).delete());for(const id of Object.keys(nv))W.push(db.doc(k+'/'+id).set(nv[id]))}await Promise.all(W);st('Imported '+cnt(o.data))}catch(x){st('Import failed'+(MODE==='fb'?' – no internet? Tick “Run this device offline” first':''))}};
+ $('#bkf').onchange=e=>{try{if(e.target.checked){const d=snap();if(Object.keys(d).length)localStorage.setItem('msrlocal',JSON.stringify(d));localStorage.setItem('msroff','1')}else localStorage.removeItem('msroff');location.reload()}catch(x){st('Could not change mode')}}}
 $('#bgz').onclick=()=>{saveTh(t=>{t.bg.x=0;t.bg.y=0;t.bg.s=1})};
 $('#bgr').onclick=()=>saveTh(t=>{t.bg.d=''});
 $('#bgf').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const d=fitBg(im);URL.revokeObjectURL(u);if(!d){st('Image too large to store – try a smaller one');return}saveTh(t=>{t.bg.d=d});st('Background image updated')};im.onerror=()=>st('Could not read that image');im.src=u};
@@ -632,7 +659,8 @@ $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():d
 (async()=>{db=mkBackend();
  if(!db){st('Local only – sync unavailable');return}
  const t=setTimeout(()=>st('Sync is slow…'),10000);
- db.collection('days').onSnapshot(s=>{clearTimeout(t);const prev=all;docs={};s.docs.forEach(d=>docs[d.id]=d.data());rebuild();chgDetect(prev,all);tick();if(!$('#pn').contains(document.activeElement))rPn();st((MODE==='local'?'Not synced \u2013 connect on the Import tab · ':'Synced · ')+s.size+' days')},e=>st('Sync error: '+e.code));db.doc('cfg/theme').onSnapshot(s=>{TS=s.exists?s.data():null;applyTh();if(!$('#pn').contains(document.activeElement))rTh()},()=>{});for(const k of['tl','tr','bc'])db.doc('cfg/logo-'+k).onSnapshot(s=>{const d=s.exists?s.data():null;if(d&&vimg(d.d))TLG[k]=d.d;else delete TLG[k];applyTh();if(!$('#pn').contains(document.activeElement))rTh()},()=>{});db.doc('cfg/logolib').onSnapshot(s=>{const d=s.exists?s.data():null;LIBS=d&&d.l?Object.values(d.l).filter(vimg):[];if(!$('#pn').contains(document.activeElement))rTh()},()=>{});db.doc('cfg/bgimg').onSnapshot(s=>{const d=s.exists?s.data():null;TBG=d&&vimg(d.d)?d.d:'';applyTh();if(!$('#pn').contains(document.activeElement))rTh()},()=>{});db.doc('cfg/msg').onSnapshot(s=>{MSG=s.exists?s.data():null;BMH=null;bmNote();tick()},()=>{});db.collection('profiles').onSnapshot(s=>{PR={};s.docs.forEach(d=>{const v=d.data();if(v&&typeof v.n==='string')PR[d.id]={n:cleanN(v.n)||'Profile',h:nh(v.h)}});rPn();tick()},()=>{});setTimeout(migP,4000)})();
+ try{TH=eth()}catch(e){}
+ db.collection('days').onSnapshot(s=>{clearTimeout(t);const prev=all;docs={};s.docs.forEach(d=>docs[d.id]=d.data());rebuild();chgDetect(prev,all);tick();if(!$('#pn').contains(document.activeElement))rPn();st((MODE==='local'?(OFFL?'Offline mode \u2013 this device only · ':'Not synced \u2013 connect on the Import tab · '):'Synced · ')+s.size+' days')},e=>st('Sync error: '+e.code));db.doc('cfg/theme').onSnapshot(s=>{TS=s.exists?s.data():null;applyTh();if(!$('#pn').contains(document.activeElement))rTh()},()=>{});for(const k of['tl','tr','bc'])db.doc('cfg/logo-'+k).onSnapshot(s=>{const d=s.exists?s.data():null;if(d&&vimg(d.d))TLG[k]=d.d;else delete TLG[k];applyTh();if(!$('#pn').contains(document.activeElement))rTh()},()=>{});db.doc('cfg/logolib').onSnapshot(s=>{const d=s.exists?s.data():null;LIBS=d&&d.l?Object.values(d.l).filter(vimg):[];if(!$('#pn').contains(document.activeElement))rTh()},()=>{});db.doc('cfg/bgimg').onSnapshot(s=>{const d=s.exists?s.data():null;TBG=d&&vimg(d.d)?d.d:'';applyTh();if(!$('#pn').contains(document.activeElement))rTh()},()=>{});db.doc('cfg/msg').onSnapshot(s=>{MSG=s.exists?s.data():null;BMH=null;bmNote();tick()},()=>{});db.collection('profiles').onSnapshot(s=>{PR={};s.docs.forEach(d=>{const v=d.data();if(v&&typeof v.n==='string')PR[d.id]={n:cleanN(v.n)||'Profile',h:nh(v.h)}});rPn();tick()},()=>{});setTimeout(migP,4000)})();
 addEventListener('resize',fitSoon);try{document.fonts.addEventListener('loadingdone',measureDw)}catch(e){}
 addEventListener('orientationchange',fitSoon);try{document.fonts.ready.then(fitSoon)}catch(e){}
 const CCK=c=>c.id||(c.querySelector(':scope>h4')||{}).textContent;
