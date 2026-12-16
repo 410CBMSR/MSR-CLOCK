@@ -150,6 +150,7 @@ textarea{width:100%;height:110px;padding:8px 10px}
   <div class="card"><h4>Time Display</h4>
    <p class="sub">Show the current time as digits, as a clock with hands, or both side by side. Resize the clock face on the sizes sliders below.</p>
    <div class="row"><select id="ans"><option value="digital">Digital only</option><option value="both">Digital and analogue</option><option value="analog">Analogue only</option></select></div>
+   <div class="row"><select id="hcs"><option value="24">24-hour times</option><option value="12">12-hour times (AM / PM)</option></select></div>
   </div>
   <div class="card"><h4>Logos</h4>
    <p class="sub">Import up to three images: top left, top right and bottom centre. PNG, JPG, SVG or WebP; transparent PNGs work best. Each is shrunk to fit before it is saved.</p>
@@ -174,6 +175,8 @@ textarea{width:100%;height:110px;padding:8px 10px}
   </div>
   <div class="card"><h4>Sizes</h4>
    <p class="sub">Scale each part of the clock face. Drag a slider and the preview and clock update live. 100% is the default.</p>
+   <div class="row" style="margin-top:0"><label class="lab">Auto Scale <select id="fit"><option value="shrink">Shrink to fit (default)</option><option value="fill">Fit to screen (also enlarge)</option><option value="off">Off</option></select></label></div>
+   <p class="sub" id="fitn"></p>
    <div class="pvh"></div>
    <div id="szs" class="cgrid"></div>
    <div class="row"><button id="rz">Reset sizes</button></div>
@@ -275,6 +278,12 @@ function putP(id,n,h){PR[id]={n,h};if(!db)return;Q['pr'+id]=(Q['pr'+id]||Promise
 function migP(){if(P.mig||!db)return;P.mig=1;saveP();const l=P.p||{};for(const n of Object.keys(l)){const h=nh(l[n].h);if(n==='Default'&&!h.length)continue;const id=n==='Default'?'default':'p-'+slug(n);if(!PR[id])putP(id,cleanN(n)||n,h)}}
 const st=s=>{const e=$('#st');e.textContent=s;e.className=/fail|error|slow|nothing|could not|too large|not synced/i.test(s)?'warn':''};
 function vis(i){const h=hid();return i.src==='t'?!h.has(i.k==='meal'?'Meals':'Travel'):i.cat.split(' & ').some(c=>!h.has(c))}
+let AF=1,AFT=0,AFS='';
+function setZ(){const s=document.documentElement.style;for(const k in TH.z)s.setProperty('--z'+k,TH.z[k]*AF)}
+function ovf(){const c=$('#clk'),m=c.querySelector('.mid'),b=c.querySelector('.bot'),mr=m.getBoundingClientRect(),ch=[...m.children].filter(e=>e.offsetHeight),rs=ch.map(e=>e.getBoundingClientRect());if(!ch.length)return false;return c.scrollHeight>c.clientHeight+1||c.scrollWidth>c.clientWidth+1||b.scrollWidth>b.clientWidth+1||Math.min(...rs.map(r=>r.top))<mr.top-1||Math.max(...rs.map(r=>r.bottom))>mr.bottom+1||ch.some(e=>e.scrollWidth>mr.width+1)}
+function autoFit(){if(!TH)return;const m=TH.fit;let r;if(m==='off'){if(AF!==1){AF=1;setZ()}r='Auto Scale is off.'}else{let lo=.3,hi=m==='fill'?1.4:1;AF=hi;setZ();if(ovf()){for(let i=0;i<9;i++){const x=(lo+hi)/2;AF=x;setZ();if(ovf())hi=x;else lo=x}AF=lo;setZ()}r='Currently scaled to '+Math.round(AF*100)+'% to fit this screen ('+innerWidth+' × '+innerHeight+').'}const e=document.getElementById('fitn');if(e)e.textContent=r}
+const fitSoon=()=>{clearTimeout(AFT);AFT=setTimeout(autoFit,60)};
+function fitChk(){const g=id=>document.getElementById(id).textContent,sig=[g('yl'),g('run'),g('now'),g('y'),document.querySelector('#g b').textContent,document.querySelector('#g small').textContent,document.querySelector('#c b').textContent,document.querySelector('#c small').textContent,innerWidth,innerHeight].join('|').replace(/\d/g,'0');if(sig!==AFS){AFS=sig;fitSoon()}}
 let SHK=0,RAWL=0;const addD=(d,n)=>{const[y,m,a]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,a+n)).toISOString().slice(0,10)},wantK=n=>P.rp===0||!RAWL||RAWL>=n?0:Math.ceil((n-RAWL)/6048e5);
 function rebuild(){RAWL=0;for(const d of Object.values(docs))for(const it of d.items||[]){const e=ts(d.date,it.e||it.s);if(e>RAWL)RAWL=e}SHK=wantK(now());all=[];for(const[id,d]of Object.entries(docs)){const dd=SHK?addD(d.date,7*SHK):d.date;for(const it of d.items||[])all.push({...it,src:d.src,date:d.date,dd,doc:id,a:ts(dd,it.s),b:it.e?ts(dd,it.e):0})}all.sort((x,y)=>x.a-y.a)}
 const AB=[[/\bCompetitor(?:s['’]|['’]s|s)?/gi,'Comp'],[/\bAuthori[sz]ed\b/gi,'Auth'],[/\bRepresentatives?\b/gi,m=>/s$/i.test(m)?'Reps':'Rep'],[/\bAdministration\b/gi,'Admin'],[/\bConference\b/gi,'Conf']],ab=t=>AB.reduce((s,[r,x])=>s.replace(r,x),String(t));let UPH='';
@@ -282,7 +291,7 @@ const ago=ms=>{const m=Math.max(0,Math.ceil(ms/60000));return m>=60?(m/60|0)+'h 
 const hmm=ms=>{const m=Math.max(0,Math.ceil(ms/60000));return pad(m/60|0)+':'+pad(m%60)};
 const hms=ms=>{let s=Math.max(0,Math.floor(ms/1000));return pad(s/3600|0)+':'+pad(s/60%60|0)+':'+pad(s%60)};
 function tick(){const n=now(),p=wall(n);if(wantK(n)!==SHK)rebuild();$('#now').textContent=DTS?DTS.format(n):pad(p.hour)+':'+pad(p.minute)+':'+pad(p.second);if(!$('#pn').hidden)$('#tzn').textContent='Clock shows '+$('#now').textContent;
- if(document.documentElement.dataset.an!=='digital'){const q=$('#now').textContent.split(':').map(Number);if(q.length===3){$('#hrH').setAttribute('transform','rotate('+(q[0]%12+q[1]/60)*30+')');$('#hrM').setAttribute('transform','rotate('+(q[1]+q[2]/60)*6+')');$('#hrS').setAttribute('transform','rotate('+q[2]*6+')')}}
+ if(document.documentElement.dataset.an!=='digital'){const q=$('#now').textContent.replace(/[^\d:]/g,'').split(':').map(Number);if(q.length===3){$('#hrH').setAttribute('transform','rotate('+(q[0]%12+q[1]/60)*30+')');$('#hrM').setAttribute('transform','rotate('+(q[1]+q[2]/60)*6+')');$('#hrS').setAttribute('transform','rotate('+q[2]*6+')')}}
  const v=all.filter(vis),S=v.filter(i=>i.src==='s'),many=new Set(S.flatMap(i=>i.cat.split(' & '))).size>1,lab=i=>(many&&i.cat?i.cat+' – ':'')+ab(i.name);
  const nx=S.find(i=>i.a>n),ru=S.filter(i=>i.a<=n&&i.b>n),g=v.find(i=>i.a>n&&((i.src==='t'&&i.k!=='meal')||(i.src==='s'&&/brief/i.test(i.name)))),c=v.find(i=>i.a>n&&i.k==='meal');
  $('#y').textContent=nx?hms(nx.a-n):'--:--:--';$('#yl').textContent=nx?'Next: '+lab(nx):(all.length?'No upcoming sessions for your filters':'Import a schedule in SETUP');
@@ -290,7 +299,7 @@ function tick(){const n=now(),p=wall(n);if(wantK(n)!==SHK)rebuild();$('#now').te
  for(const[el,i]of[['#g',g],['#c',c]]){$(el+' b').textContent=i?hmz(i.a):'--:--';$(el+' small').textContent=i?(el==='#c'?ab(i.name):lab(i))+' · in '+ago(i.a-n):(el==='#g'?'Next Briefing':'')}
  const td=p.year+'-'+pad(p.month)+'-'+pad(p.day),tm=new Date(Date.UTC(p.year,p.month-1,p.day+1)).toISOString().slice(0,10),pcl=i=>/paddock clos/i.test(i.name),
   dz=i=>!P.dis||!P.dis.includes(i.doc+'|'+i.id),L=v.filter(i=>i.dd===td&&i.a>n&&!pcl(i)&&dz(i)).slice(0,6),pc=v.find(i=>i.dd===td&&i.a>n&&pcl(i)&&dz(i)),po=v.find(i=>i.dd===tm&&/paddock open/i.test(i.name)&&dz(i));
- {const up=[...L.map(i=>[i,hmz(i.a)+' '+ab(i.name)]),pc&&[pc,hmz(pc.a)+' '+ab(pc.name)],po&&[po,'Tomorrow '+hmz(po.a)+' '+ab(po.name)]].filter(Boolean),h=(SHK?'<span>REPLAY · </span>':'')+up.map(([i,t])=>`<span class="upi" data-k="${esc(i.doc+'|'+i.id)}" title="Tap to hide this item">${esc(t)}</span>`).join('<span class="sp"> · </span>');if(h!==UPH){UPH=h;$('#up').innerHTML=h}}}
+ {const up=[...L.map(i=>[i,hmz(i.a)+' '+ab(i.name)]),pc&&[pc,hmz(pc.a)+' '+ab(pc.name)],po&&[po,'Tomorrow '+hmz(po.a)+' '+ab(po.name)]].filter(Boolean),h=(SHK?'<span>REPLAY · </span>':'')+up.map(([i,t])=>`<span class="upi" data-k="${esc(i.doc+'|'+i.id)}" title="Tap to hide this item">${esc(t)}</span>`).join('<span class="sp"> · </span>');if(h!==UPH){UPH=h;$('#up').innerHTML=h}}fitChk()}
 function save(id){rebuild();tick();rPn();if(!db)return;const d=docs[id];Q[id]=(Q[id]||Promise.resolve()).then(()=>d?db.doc('days/'+id).set(d):db.doc('days/'+id).delete()).catch(e=>st('Save failed ('+(e.code||e.message)+') – you may be view-only'))}
 function mut(id,iid,fn,rip){const d=JSON.parse(JSON.stringify(docs[id])),it=d.items.find(x=>x.id===iid);if(!it)return;const o=m(it.s),oe=it.e?m(it.e):null;fn(it,o,oe);const dl=m(it.s)-o;
  if(rip&&dl)for(const x of d.items)if(x!==it&&m(x.s)>=o){x.s=hm(m(x.s)+dl);if(x.e)x.e=hm(m(x.e)+dl)}
@@ -347,11 +356,11 @@ let TH=null,DTF=null,DTS=null,TLG={};const vimg=x=>typeof x==='string'&&/^data:i
 function lgs(t){let L;if(P.loc&&P.lt)L=t.logos&&typeof t.logos==='object'?t.logos:{tl:t.logo,tr:t.logo};else L=Object.keys(TLG).length?TLG:{tl:t.logo,tr:t.logo};return{tl:vimg(L.tl),tr:vimg(L.tr),bc:vimg(L.bc)}}const FL={},hmz=ms=>DTF?DTF.format(ms):'';
 function fam(v){v=String(v||'');if(v.startsWith('custom:')){const n=v.slice(7).replace(/[^\w \-]/g,'').trim();return n?'"'+n+'",Arial,sans-serif':FONTS.arial.f}return(FONTS[v]||FONTS.arial).f}
 function needFont(v){const o=FONTS[v];if(o&&o.g&&!FL[v]){FL[v]=1;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+o.g+'&display=swap';document.head.appendChild(l)}}
-function eth(){const t=P.loc&&P.lt?P.lt:TS||{},f=t.f||{},ok=x=>typeof x==='string'&&x;return{on:t.on!==false,logos:lgs(t),c:{...DC,...(t.c||{})},tz:ok(t.tz)?t.tz:DT,z:zc(t.z),an:['digital','both','analog'].includes(t.an)?t.an:'digital',f:{n:ok(f.n)?f.n:'arial',t:ok(f.t)?f.t:'arial'}}}
-function mkDTF(tz,sec){const o={hour:'2-digit',minute:'2-digit',...(sec?{second:'2-digit'}:{}),hourCycle:'h23'};try{return new Intl.DateTimeFormat('en-GB',tz==='device'?o:{...o,timeZone:tz})}catch(e){return new Intl.DateTimeFormat('en-GB',o)}}
+function eth(){const t=P.loc&&P.lt?P.lt:TS||{},f=t.f||{},ok=x=>typeof x==='string'&&x;return{on:t.on!==false,logos:lgs(t),c:{...DC,...(t.c||{})},tz:ok(t.tz)?t.tz:DT,z:zc(t.z),an:['digital','both','analog'].includes(t.an)?t.an:'digital',h:t.h==='12'?'12':'24',fit:['off','shrink','fill'].includes(t.fit)?t.fit:'shrink',f:{n:ok(f.n)?f.n:'arial',t:ok(f.t)?f.t:'arial'}}}
+function mkDTF(tz,sec,h12){const o=h12?{hour:'numeric',minute:'2-digit',...(sec?{second:'2-digit'}:{}),hour12:true}:{hour:'2-digit',minute:'2-digit',...(sec?{second:'2-digit'}:{}),hourCycle:'h23'},L=h12?'en-US':'en-GB';try{return new Intl.DateTimeFormat(L,tz==='device'?o:{...o,timeZone:tz})}catch(e){return new Intl.DateTimeFormat(L,o)}}
 function setLogo(e,src,on,cls){e.textContent='';if(!on||!src)return;const i=new Image();i.className=cls;i.alt='';i.src=src;e.appendChild(i)}
-function applyTh(){const t=eth(),s=document.documentElement.style;TH=t;document.documentElement.dataset.an=t.an;DTF=mkDTF(t.tz);DTS=mkDTF(t.tz,1);for(const k in t.c)s.setProperty('--'+k,t.c[k]);s.setProperty('--fn',fam(t.f.n));s.setProperty('--ft',fam(t.f.t));for(const k in t.z)s.setProperty('--z'+k,t.z[k]);needFont(t.f.n);needFont(t.f.t);setLogo($('#l1'),t.logos.tl,t.on,'lg');setLogo($('#l2'),t.logos.tr,t.on,'lg');setLogo($('#l3'),t.logos.bc,t.on,'lg');document.querySelectorAll('.ml1').forEach(e=>setLogo(e,t.logos.tl,t.on,'mlg'));document.querySelectorAll('.ml2').forEach(e=>setLogo(e,t.logos.tr,t.on,'mlg'));document.querySelectorAll('.ml3').forEach(e=>setLogo(e,t.logos.bc,t.on,'mlg'));tick()}
-function rTh(){const t=eth();$('#ans').value=t.an;for(const k of['tl','tr','bc']){const e=$('#th-'+k);e.textContent='';if(t.logos[k]){const i=new Image();i.alt='';i.src=t.logos[k];e.appendChild(i)}else e.textContent='None'}$('#lgon').checked=t.on;$('#loc').checked=!!P.loc;
+function applyTh(){const t=eth(),s=document.documentElement.style;TH=t;document.documentElement.dataset.an=t.an;DTF=mkDTF(t.tz,0,t.h==='12');DTS=mkDTF(t.tz,1,t.h==='12');for(const k in t.c)s.setProperty('--'+k,t.c[k]);s.setProperty('--fn',fam(t.f.n));s.setProperty('--ft',fam(t.f.t));for(const k in t.z)s.setProperty('--z'+k,t.z[k]*AF);needFont(t.f.n);needFont(t.f.t);setLogo($('#l1'),t.logos.tl,t.on,'lg');setLogo($('#l2'),t.logos.tr,t.on,'lg');setLogo($('#l3'),t.logos.bc,t.on,'lg');document.querySelectorAll('.ml1').forEach(e=>setLogo(e,t.logos.tl,t.on,'mlg'));document.querySelectorAll('.ml2').forEach(e=>setLogo(e,t.logos.tr,t.on,'mlg'));document.querySelectorAll('.ml3').forEach(e=>setLogo(e,t.logos.bc,t.on,'mlg'));tick();fitSoon()}
+function rTh(){const t=eth();$('#ans').value=t.an;$('#hcs').value=t.h;$('#fit').value=t.fit;for(const k of['tl','tr','bc']){const e=$('#th-'+k);e.textContent='';if(t.logos[k]){const i=new Image();i.alt='';i.src=t.logos[k];e.appendChild(i)}else e.textContent='None'}$('#lgon').checked=t.on;$('#loc').checked=!!P.loc;
  $('#cols').innerHTML=Object.keys(CL).map(k=>`<label class="sw"><input type="color" data-k="${k}" value="${esc(t.c[k])}"><span>${CL[k]}</span></label>`).join('');
  $('#tzs').innerHTML=TZL.map(([v,l])=>`<option value="${esc(v)}" ${v===t.tz?'selected':''}>${esc(l)}</option>`).join('')+(TZL.some(x=>x[0]===t.tz)?'':`<option value="${esc(t.tz)}" selected>${esc(t.tz)}</option>`);
  for(const[r,sel,inp]of[['n','#fnn','#fnc'],['t','#fnt','#ftc']]){const v=t.f[r],cu=v.startsWith('custom:');$(sel).innerHTML=Object.entries(FONTS).map(([k,o])=>`<option value="${k}" ${k===v?'selected':''}>${esc(o.n)}</option>`).join('')+`<option value="custom" ${cu?'selected':''}>Custom (installed on this device)</option>`;$(inp).hidden=!cu;if(document.activeElement!==$(inp))$(inp).value=cu?v.slice(7):''}
@@ -365,9 +374,11 @@ function saveTh(f){const o=eth(),t=eth();f(t);
  Q.th=(Q.th||Promise.resolve()).then(()=>db.doc('cfg/theme').set(th)).catch(err);
  for(const k of['tl','tr','bc'])if(lg[k]!==od[k]||(legacy&&lg[k]))Q['lg'+k]=(Q['lg'+k]||Promise.resolve()).then(()=>lg[k]?db.doc('cfg/logo-'+k).set({d:lg[k]}):db.doc('cfg/logo-'+k).delete()).catch(err)}
 function fit(im){const w=im.naturalWidth||300,h=im.naturalHeight||100;for(const M of[500,320,200,120]){const k=Math.min(1,M/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,w*k|0);c.height=Math.max(1,h*k|0);c.getContext('2d').drawImage(im,0,0,c.width,c.height);for(const ty of['image/png','image/webp']){const d=c.toDataURL(ty,.85);if(d.length<200000&&d.startsWith('data:image/'))return d}}return''}
-$('#szs').oninput=e=>{const k=e.target.dataset.z;if(!k)return;document.documentElement.style.setProperty('--z'+k,e.target.value/100);e.target.parentNode.querySelector('output').textContent=e.target.value+'%'};
+$('#szs').oninput=e=>{const k=e.target.dataset.z;if(!k)return;document.documentElement.style.setProperty('--z'+k,e.target.value/100*AF);fitSoon();e.target.parentNode.querySelector('output').textContent=e.target.value+'%'};
 $('#szs').onchange=e=>{const k=e.target.dataset.z,v=e.target.value/100;if(k)saveTh(t=>{t.z[k]=v})};
 $('#rz').onclick=()=>saveTh(t=>{t.z={...DZ}});
+$('#hcs').onchange=e=>{const v=e.target.value;saveTh(t=>{t.h=v})};
+$('#fit').onchange=e=>{const v=e.target.value;saveTh(t=>{t.fit=v})};
 $('#ans').onchange=e=>{const v=e.target.value;saveTh(t=>{t.an=v})};
 $('#tzs').onchange=e=>{const v=e.target.value;saveTh(t=>{t.tz=v})};
 {const fset=(r,v)=>saveTh(t=>{t.f[r]=v});for(const[r,sel,inp]of[['n','#fnn','#fnc'],['t','#fnt','#ftc']]){$(sel).onchange=e=>{const v=e.target.value;if(v==='custom'){$(inp).hidden=false;$(inp).focus();fset(r,'custom:'+$(inp).value)}else fset(r,v)};$(inp).onchange=e=>fset(r,'custom:'+e.target.value)}}
@@ -412,6 +423,7 @@ $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():d
  if(!db){st('Local only – sync unavailable');return}
  const t=setTimeout(()=>st('Sync is slow…'),10000);
  db.collection('days').onSnapshot(s=>{clearTimeout(t);docs={};s.docs.forEach(d=>docs[d.id]=d.data());rebuild();tick();if(!$('#pn').contains(document.activeElement))rPn();st((MODE==='local'?'Not synced \u2013 connect on the Import tab · ':'Synced · ')+s.size+' days')},e=>st('Sync error: '+e.code));db.doc('cfg/theme').onSnapshot(s=>{TS=s.exists?s.data():null;applyTh();if(!$('#pn').contains(document.activeElement))rTh()},()=>{});for(const k of['tl','tr','bc'])db.doc('cfg/logo-'+k).onSnapshot(s=>{const d=s.exists?s.data():null;if(d&&vimg(d.d))TLG[k]=d.d;else delete TLG[k];applyTh();if(!$('#pn').contains(document.activeElement))rTh()},()=>{});db.collection('profiles').onSnapshot(s=>{PR={};s.docs.forEach(d=>{const v=d.data();if(v&&typeof v.n==='string')PR[d.id]={n:cleanN(v.n)||'Profile',h:nh(v.h)}});rPn();tick()},()=>{});setTimeout(migP,4000)})();
+addEventListener('resize',fitSoon);addEventListener('orientationchange',fitSoon);try{document.fonts.ready.then(fitSoon)}catch(e){}
 applyTh();clockLoop();timeSync(8);setInterval(()=>timeSync(3),300000);document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&(tick(),timeSync(3)));
 try{const wl=()=>navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});wl();document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&wl())}catch(e){}
 </script></body></html>
