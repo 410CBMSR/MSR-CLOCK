@@ -142,6 +142,7 @@ html[data-alf="1"] #y[data-al="1"]{animation:sfl 2.6s ease-in-out infinite}html[
 .pstw{display:inline-flex;gap:0}.pstw .pstx{padding:0 7px;border-left:0;border-radius:0 6px 6px 0;opacity:.8}.pstw .pst{border-radius:6px 0 0 6px}
 #qa{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.65)}#qa[hidden]{display:none}#qa .qc{background:#1b1b1b;color:#fff;border:1px solid #444;border-radius:12px;padding:18px;width:min(92vw,480px);font-family:Arial,sans-serif;display:grid;gap:10px}#qa input,#qa select,#qa button{font:inherit;font-size:16px;padding:8px 10px;border-radius:6px;border:1px solid #555;background:#111;color:#fff}#qa label{display:grid;gap:4px;font-size:13px;color:#bbb}
 #reh{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:7;background:#b00020;color:#fff;font:700 13px Arial,sans-serif;padding:5px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}#reh[hidden]{display:none}
+#ipw{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;font-family:Arial,sans-serif}.ipx{background:#1b1b1b;color:#fff;width:min(96vw,900px);max-height:92vh;display:flex;flex-direction:column;border-radius:12px;border:1px solid #444}.iph{padding:14px 16px 6px}.ips{color:#bbb;font-size:13px;margin-top:4px}.ipb{overflow:auto;padding:0 16px;flex:1}.ipd{position:sticky;top:0;background:#1b1b1b;padding:10px 0 4px;border-bottom:1px solid #333}.ipr{display:grid;grid-template-columns:24px 118px 118px 1fr auto;gap:6px;align-items:center;padding:3px 0}.ipr input[type=text],.ipr input:not([type]),.ipr input[type=time]{font:inherit;font-size:14px;padding:5px 6px;border-radius:5px;border:1px solid #555;background:#111;color:#fff;min-width:0}.ipt{font-size:12px;color:#9ad;white-space:nowrap}.ipf{display:flex;gap:8px;align-items:center;padding:12px 16px;border-top:1px solid #333;flex-wrap:wrap}.ipf button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid #555;background:#111;color:#fff;cursor:pointer}#ipo{background:#f4f03a;color:#000;border-color:#f4f03a;font-weight:700}
 #now,#face,#y,#yl{user-select:none;-webkit-user-select:none}
 #bgp{position:relative;width:260px;max-width:100%;aspect-ratio:16/9;overflow:hidden;background:#000;border:1px solid #555;border-radius:6px;touch-action:none;cursor:grab;margin:4px 0}
 #bgpi{position:absolute;inset:0;background:center/cover no-repeat;pointer-events:none}
@@ -343,10 +344,15 @@ html[data-ol="1"] .top{margin-bottom:calc(var(--olw,2px) + 4px)}html[data-ol="1"
   <div class="card" id="bkc"><h4>Backup &amp; Offline Use</h4>
    <p class="sub">Move a finished set-up (schedule, colours, logos, background, profiles) to a screen that has no internet. Do the set-up once on a working device, export it, then copy the file to each screen on a USB stick.</p>
    <div class="row"><button id="bkx" type="button">Export data file</button><label class="lab">Import data file <input type="file" id="bki" accept=".json,application/json"></label></div>
-   <div class="row"><button id="bko" type="button">Export offline copy (app + data in one file)</button></div>
+   <div class="row"><button id="bko" type="button">Export offline copy (app + data in one file)</button><button id="bkj" type="button">Export update file (msr-data.js)</button></div>
+   <p class="sub">To update screens without re-copying the page: save <b>msr-data.js</b> into the same folder as the offline page (a shared network folder works too). Each screen checks for a newer one every 20 seconds and updates itself, with no restart. It never goes back to an older file.</p>
    <p class="sub">The offline copy is a single page that opens by double-clicking it, with no internet and no server. The first time it opens on a screen it loads its built-in data. Make a new copy whenever the set-up changes.</p>
    <div class="row"><label class="lab"><input type="checkbox" id="bkf"> Run this device offline (no internet sync)</label></div>
    <p class="sub" id="bks"></p>
+  </div>
+  <div class="card"><h4>Import Options</h4>
+   <div class="row" style="margin-top:0"><label class="tg"><input type="checkbox" id="ipv"> Preview and edit the schedule before importing</label></div>
+   <p class="sub">When on, you see every row that was read from the file and can untick or fix any of them before they are added. You can also switch this off from the preview window.</p>
   </div>
   <div class="card"><h4>Clear Events</h4>
    <p class="sub">Removes events from every device. Use it to start a new event from scratch.</p>
@@ -421,7 +427,7 @@ function parseTeam(t,Y){t=t.replace(/\s+/g,' ');const T='(\\d{1,2}:\\d{2} ?[AP]M
 const CFG={url:'https://msr-clock-default-rtdb.firebaseio.com',room:'123456'};let MODE='local';
 const fix=d=>{if(d&&typeof d==='object'&&d.src&&!d.items)d.items=[];return d};
 function mkDb(listen,write){return{collection:n=>({onSnapshot:(cb,er)=>listen(n,t=>cb({docs:Object.entries(t||{}).map(([id,d])=>({id,data:()=>fix(d)})),size:Object.keys(t||{}).length}),er)}),doc:p=>({set:v=>write(p,v),delete:()=>write(p,null),onSnapshot:(cb,er)=>listen(p,t=>cb({exists:t!=null,data:()=>t}),er)})}}
-let TREE=()=>({});window.MSRSEED=(()=>{try{return JSON.parse(document.getElementById('msrseed').textContent)}catch(e){return null}})();
+let TREE=()=>({});window.MSRSEED=(()=>{let a=null;try{a=JSON.parse(document.getElementById('msrseed').textContent)}catch(e){}const b=window.MSRFILE&&window.MSRFILE.data?window.MSRFILE:null;return a&&b?(b.when>a.when?b:a):a||b})();
 const OFFL=(()=>{try{return location.protocol==='file:'||!!window.MSRSEED||localStorage.getItem('msroff')==='1'}catch(e){return false}})();
 function mkBackend(){const QS=new URLSearchParams(location.search);let S={};try{if(QS.get('db')&&QS.get('room'))localStorage.setItem('msrfb',JSON.stringify({url:QS.get('db'),room:QS.get('room')}));S=JSON.parse(localStorage.getItem('msrfb')||'{}')}catch(e){}
  const u=(S.url||CFG.url||'').replace(/\/+$/,''),r=S.room||CFG.room||'';
@@ -434,8 +440,10 @@ function mkBackend(){const QS=new URLSearchParams(location.search);let S={};try{
     if(T)setTimeout(fire,0)},
    (p,v)=>fetch(B+'/'+p+'.json',{method:v===null?'DELETE':'PUT',body:v===null?undefined:JSON.stringify(v)}).then(x=>{if(!x.ok)throw{code:x.status}}))}
  MODE='local';let T={};try{T=JSON.parse(localStorage.getItem('msrlocal'))||{}}catch(e){}
- try{const sd=window.MSRSEED;if(sd&&sd.data&&localStorage.getItem('msrseed')!==String(sd.id)){T=JSON.parse(JSON.stringify(sd.data));localStorage.setItem('msrlocal',JSON.stringify(T));localStorage.setItem('msrseed',String(sd.id))}}catch(e){}
+ const applySeed=sd=>{try{if(!sd||!sd.data||!sd.when)return false;const cw=localStorage.getItem('msrwhen')||'',cid=localStorage.getItem('msrseed');if(!cw&&cid===String(sd.id)){localStorage.setItem('msrwhen',sd.when);return false}if(cw&&sd.when<=cw)return false;T=JSON.parse(JSON.stringify(sd.data));localStorage.setItem('msrlocal',JSON.stringify(T));localStorage.setItem('msrseed',String(sd.id));localStorage.setItem('msrwhen',sd.when);return true}catch(e){return false}};
+ applySeed(window.MSRSEED);
  TREE=()=>T;const L=[],get=p=>p.split('/').reduce((o,k)=>o&&o[k],T);
+ if(document.querySelector('script[src^="msr-data.js"]'))setInterval(()=>{const q=document.createElement('script');q.src='msr-data.js?'+Date.now();q.onload=()=>{if(applySeed(window.MSRFILE)){L.forEach(f=>f());try{st('Updated from msr-data.js')}catch(e){}}q.remove()};q.onerror=()=>q.remove();document.head.appendChild(q)},20000);
  return mkDb((p,cb)=>{const f=()=>cb(get(p)??null);L.push(f);f()},(p,v)=>{const k=p.split('/'),l=k.pop();let o=T;for(const x of k)o=o[x]=o[x]||{};if(v===null)delete o[l];else o[l]=JSON.parse(JSON.stringify(v));try{localStorage.setItem('msrlocal',JSON.stringify(T))}catch(e){}L.forEach(f=>f());return Promise.resolve()})}
 let NETST=()=>null,OFF=0,SYNCFB=null,SM=[],SRC='',ERR=0,SYNN=0;let REH=null;try{REH=JSON.parse(sessionStorage.getItem('msrreh'))}catch(e){}
 const now=()=>REH?REH.base+(Date.now()-REH.start)*REH.k:Date.now()+OFF,realNow=()=>Date.now()+OFF;
@@ -649,7 +657,8 @@ for(const b of document.querySelectorAll('#clS,#clT,#clA')){const L=b.textConten
  const rb=()=>{$('#bkf').checked=OFFL&&localStorage.getItem('msroff')==='1'||location.protocol==='file:'||!!window.MSRSEED;$('#bkf').disabled=location.protocol==='file:'||!!window.MSRSEED;$('#bks').textContent=location.protocol==='file:'||window.MSRSEED?'This copy of the page always runs offline, on this device only.':MODE==='fb'?'Currently synced through the internet. Importing a data file here replaces the shared schedule on every connected screen.':'Currently on this device only (no sync).'};
  window.rBk=rb;rb();
  $('#bkx').onclick=()=>{const d=snap();if(!Object.keys(d.days||{}).length&&!(d.cfg||{}).theme){st('Nothing to export yet');return}dl('MSR-clock-data-'+ds()+'.json',pack(),'application/json');st('Exported '+cnt(d))};
- $('#bko').onclick=async()=>{try{const u=location.href.split('#')[0].split('?')[0];let h=await(await fetch(u,{cache:'no-store'})).text();const SID='msr'+'seed';h=h.replace(new RegExp('<script id="'+SID+'" type="application/json">[\\s\\S]*?<\\/script>'),'');const j=pack().replace(/<\//g,'<\\/');h=h.replace('</head>','<script id="'+SID+'" type="application/json">'+j+'<\/script>\n</head>');dl('MSR-clock-offline-'+ds()+'.html',h,'text/html');st('Offline copy saved – copy it to each screen and double-click it')}catch(e){st('Could not build the offline copy from here – open the clock from its web link, or use Export data file instead')}};
+ $('#bko').onclick=async()=>{try{const u=location.href.split('#')[0].split('?')[0];let h=await(await fetch(u,{cache:'no-store'})).text();const SID='msr'+'seed';h=h.replace(new RegExp('<script id="'+SID+'" type="application/json">[\\s\\S]*?<\\/script>'),'');const j=pack().replace(/<\//g,'<\\/');h=h.replace('</head>','<script src="msr-data.js"><\/script><script id="'+SID+'" type="application/json">'+j+'<\/script>\n</head>');dl('MSR-clock-offline-'+ds()+'.html',h,'text/html');st('Offline copy saved – copy it to each screen and double-click it')}catch(e){st('Could not build the offline copy from here – open the clock from its web link, or use Export data file instead')}};
+ $('#bkj').onclick=()=>{const d=snap();if(!Object.keys(d.days||{}).length&&!(d.cfg||{}).theme){st('Nothing to export yet');return}dl('msr-data.js','window.MSRFILE='+pack()+';','text/javascript');st('Saved msr-data.js \u2013 put it beside the offline page on each screen')};
  $('#bki').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(x){}
   if(!o||o.msr!==1||!o.data||typeof o.data!=='object'){st('That is not an MSR clock data file');return}
   if(!window.confirm('Replace everything on '+(MODE==='fb'?'every connected screen':'this device')+' with this file ('+cnt(o.data)+')?'))return;
@@ -707,6 +716,7 @@ function histAdd(){const cs={};for(const id in docs)cs[id]=JSON.stringify(docs[i
  const bits=[];if(mv)bits.push('edited '+mv);if(ad)bits.push('added '+ad);if(rm)bits.push('removed '+rm);const dt=k.length>1?k.length+' days':((docs[k[0]]||pd[k[0]]||{}).date||''),x=(bits.join(', ')||'changed')+(dt?' ('+dt+')':''),h0=HIST[0];
  if(h0&&Date.now()-h0.t<8000&&k.every(id=>id in h0.d)){h0.t=Date.now();h0.x=x}else{HIST.unshift({t:Date.now(),d:pd,x:x});HIST.length=Math.min(HIST.length,20)}rHist()}
 function rHist(){const u=$('#hu');if(!u)return;u.disabled=!HIST.length;u.textContent=HIST.length?'Undo last change ('+HIST[0].x+')':'Nothing to undo yet';const h=HIST.slice(0,8).map(e=>`<li>${esc(hmz(e.t))} \u2013 ${esc(e.x)}</li>`).join('');if($('#hl')._h!==h){$('#hl')._h=h;$('#hl').innerHTML=h}}
+$('#ipv').checked=prevOn();$('#ipv').onchange=e=>{try{localStorage.setItem('msrprev',e.target.checked?'1':'0')}catch(x){}};
 $('#hu').onclick=()=>{const e=HIST.shift();if(!e)return;UNDOEXP={};for(const id in e.d)UNDOEXP[id]=e.d[id]?JSON.stringify(e.d[id]):'';setTimeout(()=>{UNDOEXP=null},15000);for(const id in e.d){if(e.d[id])docs[id]=e.d[id];else delete docs[id];save(id)}rHist();st('Undid: '+e.x)};
 $('#shn').onclick=()=>{const p=wall(now());$('#shf').value=pad(p.hour)+':'+pad(p.minute)};
 $('#shg').onclick=()=>{const dl=Math.round(+$('#shm').value||0),f=$('#shf').value;if(!curDay){st('Pick a day first');return}if(!dl||Math.abs(dl)>720){st('Enter a number of minutes between -720 and 720');return}if(!f){st('Choose the time to shift from, or tap From now');return}
@@ -755,8 +765,9 @@ $('#lgs').onchange=e=>{if(e.target.id==='lgadd'){const fs=[...e.target.files];e.
 async function pdfText(f){await new Promise((ok,no)=>{if(window.pdfjsLib)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
  const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let o='';for(let n=1;n<=pdf.numPages;n++){const tc=await(await pdf.getPage(n)).getTextContent();o+=tc.items.map(i=>i.str).join(' ')+' '}return o}
-async function imp(src,txt){const Y=(Object.values(docs)[0]||{date:String(new Date().getFullYear())}).date.slice(0,4),team=src==='t'&&isTeam(txt),map=src==='s'?parseS(txt):team?parseTeam(txt,Y):parseT(txt,Y),n=Object.values(map).reduce((a,b)=>a+b.length,0),nts=[];
+async function imp(src,txt){let Y=(Object.values(docs)[0]||{date:String(new Date().getFullYear())}).date.slice(0,4),team=src==='t'&&isTeam(txt),map=src==='s'?parseS(txt):team?parseTeam(txt,Y):parseT(txt,Y),n=Object.values(map).reduce((a,b)=>a+b.length,0),nts=[];
  if(!n){st('Nothing recognised – check the file or paste its text');return}
+ if(prevOn()){const pm=await impPreview(map,src);if(!pm){st('Import cancelled');return}map=pm;n=Object.values(map).reduce((a,b)=>a+b.length,0);if(!n){st('Nothing selected to import');return}}
  const W={};for(const[id,d]of Object.entries(docs))if(d.src===src)for(const x of d.items||[])if(WL(x).length)W[id+'|'+x.name]=WL(x);
  const Nd=new Set(Object.keys(map)),mine=Object.entries(docs).filter(([i,d])=>d.src===src),fresh=mine.length&&!mine.some(([i,d])=>Nd.has(d.date)),keep={};for(const[id,d]of mine)keep[id]=fresh?[]:(d.items||[]).filter(x=>x.m);
  for(const id of new Set([...Object.keys(map).map(d=>src+'-'+d),...Object.keys(keep)])){const date=id.slice(2),items=[...(map[date]||[]),...(keep[id]||[])].map(x=>{const q=!WL(x).length&&W[id+'|'+x.name];return q?{...x,ws:q}:x}).sort((a,b)=>m(a.s)-m(b.s));
@@ -765,6 +776,15 @@ async function imp(src,txt){const Y=(Object.values(docs)[0]||{date:String(new Da
  if(src==='s'){const z=ezOf(txt);if(z&&TH&&z!==TH.ez){saveTh(t=>{t.ez=z});nts.push('event time zone set to '+ezn({ez:z}))}}
  if(team&&parseTeam.skipped)nts.push(parseTeam.skipped+' on-track and briefing rows skipped (they come from the regs)');
  st('Imported '+n+' items over '+Object.keys(map).length+' days'+(nts.length?' \u00b7 '+nts.join(' \u00b7 '):''))}
+
+function prevOn(){try{return localStorage.getItem('msrprev')!=='0'}catch(e){return true}}
+function impPreview(map,src){return new Promise(res=>{const w=document.createElement('div');w.id='ipw';const days=Object.keys(map).sort(),tot=days.reduce((a,d)=>a+map[d].length,0);
+ w.innerHTML=`<div class="ipx"><div class="iph"><b>Check before importing</b><div class="ips">${tot} items over ${days.length} day${days.length>1?'s':''}. Untick any row to leave it out, or fix a name or time here.</div></div><div class="ipb">${days.map(d=>`<div class="ipd"><label><input type="checkbox" data-day="${esc(d)}" checked> <b>${esc(dlab(d))}</b></label></div>`+map[d].map((it,i)=>`<div class="ipr"><input type="checkbox" data-d="${esc(d)}" data-i="${i}" checked><input type="time" data-f="s" value="${esc(it.s)}"><input type="time" data-f="e" value="${esc(it.e||'')}"><input data-f="name" value="${esc(it.name)}"><span class="ipt">${esc(it.cat||(it.k==='meal'?'Meal':'Travel'))}</span></div>`).join('')).join('')}</div><div class="ipf"><label><input type="checkbox" id="ipk" checked> Show this preview next time</label><span style="flex:1"></span><button id="ipa" type="button">All</button><button id="ipn" type="button">None</button><button id="ipc" type="button">Cancel</button><button id="ipo" type="button">Import <span id="ipq"></span></button></div></div>`;
+ document.body.appendChild(w);const rows=()=>[...w.querySelectorAll('.ipr')],cnt=()=>{$('#ipq').textContent='('+rows().filter(r=>r.querySelector('[data-i]').checked).length+')'};cnt();
+ const done=v=>{w.remove();res(v)};
+ w.onchange=e=>{const t=e.target;if(t.dataset.day){w.querySelectorAll('[data-d="'+t.dataset.day+'"]').forEach(x=>x.checked=t.checked)}if(t.id==='ipk'){try{localStorage.setItem('msrprev',t.checked?'1':'0')}catch(x){}}cnt()};
+ $('#ipa').onclick=()=>{w.querySelectorAll('[data-i],[data-day]').forEach(x=>x.checked=true);cnt()};$('#ipn').onclick=()=>{w.querySelectorAll('[data-i],[data-day]').forEach(x=>x.checked=false);cnt()};$('#ipc').onclick=()=>done(null);
+ $('#ipo').onclick=()=>{const out={};for(const r of rows()){const c=r.querySelector('[data-i]');if(!c.checked)continue;const d=c.dataset.d,it={...map[d][+c.dataset.i]},g=k=>r.querySelector('[data-f="'+k+'"]').value.trim();it.s=g('s');it.e=g('e');it.name=g('name');if(!it.s||!it.name)continue;if(it.e&&m(it.e)<=m(it.s))it.e='';(out[d]=out[d]||[]).push(it)}for(const d in out)out[d].sort((a,b)=>m(a.s)-m(b.s));done(out)}})}
 async function fileImp(src,f){if(!f)return;st('Reading '+f.name+'…');try{await imp(src,/\.pdf$/i.test(f.name)?await pdfText(f):await f.text())}catch(e){st('Could not read file – paste its text below instead')}}
 $('#f1').onchange=e=>fileImp('s',e.target.files[0]);$('#f2').onchange=e=>fileImp('t',e.target.files[0]);
 $('#p1').onclick=()=>imp('s',$('#pt').value);$('#p2').onclick=()=>imp('t',$('#pt').value);
