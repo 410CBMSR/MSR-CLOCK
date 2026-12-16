@@ -788,6 +788,7 @@ function impPreview(map,src){return new Promise(res=>{const w=document.createEle
 async function fileImp(src,f){if(!f)return;st('Reading '+f.name+'…');try{await imp(src,/\.pdf$/i.test(f.name)?await pdfText(f):await f.text())}catch(e){st('Could not read file – paste its text below instead')}}
 $('#f1').onchange=e=>fileImp('s',e.target.files[0]);$('#f2').onchange=e=>fileImp('t',e.target.files[0]);
 $('#p1').onclick=()=>imp('s',$('#pt').value);$('#p2').onclick=()=>imp('t',$('#pt').value);
+for(const q of['#l1','#l2','#l3'])$(q).addEventListener('dblclick',()=>{getSelection&&getSelection().removeAllRanges();$('#pn').hidden=false;showTab('lk');const c=[...document.querySelectorAll('#t-lk .card')].find(x=>/^Logos/.test((x.querySelector(':scope>h4')||{}).textContent||''));if(c){cardSet(c,false);setTimeout(()=>c.scrollIntoView({block:'start'}),50)}});
 for(const q of['#now','#face','#y','#yl'])$(q).addEventListener('dblclick',()=>{getSelection&&getSelection().removeAllRanges();$('#pn').hidden=false;showTab('im')});
 $('#op').onclick=()=>{$('#pn').hidden=false;showTab(all.length?TAB:'im')};$('#cl').onclick=()=>$('#pn').hidden=true;
 $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
