@@ -4,12 +4,12 @@
 <title>MSR Session Clock</title>
 <meta name="claude:search" content="A full-screen race-weekend session clock. It shows the current time and large countdowns to the next on-track session, briefing and meal, with an optional logo. You import a timetable and a travel schedule, edit session times that update every open screen, and choose which series each screen shows. Dark scoreboard look; also called a pit-wall timer or event schedule clock.">
 <style>
-:root{color-scheme:dark;--fn:Arial,Helvetica,sans-serif;--ft:Arial,Helvetica,sans-serif;--ac:#f4f03a;--zl:1;--zlb:1;--zn:1;--zy:1;--zyl:1;--zr:1;--zu:1;--zg:1;--zc:1;--zsg:1;--zsc:1;--zk:1;--bg:#050505;--fg:#fff;--y:#f4f03a;--g:#8be04e;--c:#4fd6ea;--p:#141414;--ln:#3a3a3a;--mut:#9a9a9a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--fn:Arial,Helvetica,sans-serif;--ft:Arial,Helvetica,sans-serif;--ac:#f4f03a;--zl:1;--zlr:1;--zlb:1;--zn:1;--zy:1;--zyl:1;--zr:1;--zu:1;--zg:1;--zc:1;--zsg:1;--zsc:1;--zk:1;--bg:#050505;--fg:#fff;--y:#f4f03a;--g:#8be04e;--c:#4fd6ea;--p:#141414;--ln:#3a3a3a;--mut:#9a9a9a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:var(--ft);font-variant-numeric:tabular-nums}
 #clk{height:100%;display:grid;grid-template-rows:auto 1fr auto auto;padding:1.5vmin 2.5vw;box-sizing:border-box;overflow:hidden}
 .top{display:flex;align-items:center;justify-content:space-between;gap:2vw}
-.lgw{flex:1 1 0;min-width:0;display:flex;align-items:center;color:var(--fg)}#l2{justify-content:flex-end}.lg{width:calc(21vw*var(--zl));max-width:100%;height:auto;max-height:calc(22vh*var(--zl));object-fit:contain}
+.lgw{flex:1 1 0;min-width:0;display:flex;align-items:center;color:var(--fg)}#l2{justify-content:flex-end}.lg{width:calc(21vw*var(--zl));max-width:none;height:auto;max-height:calc(22vh*var(--zl));object-fit:contain}
 .ctr{display:flex;align-items:center;justify-content:center;gap:2vw;flex:0 0 auto}
 #face{width:calc(min(12vw,24vh)*var(--zk));height:calc(min(12vw,24vh)*var(--zk));color:var(--fg);flex:0 0 auto}
 html[data-an=digital] #face{display:none}html[data-an=analog] #now{display:none}
@@ -24,7 +24,7 @@ html[data-an=digital] .mf{display:none}html[data-an=analog] .mn{display:none}
 #yl{color:var(--y);text-align:center;font-weight:700;font-size:calc(min(3.4vw,5.5vh)*var(--zyl))}
 #run{color:var(--r);opacity:.9;font-size:calc(min(2.8vw,4.5vh)*var(--zr));margin-top:1.5vh;text-align:center;min-height:1.2em}
 #up{text-align:center;opacity:.55;font-size:calc(min(1.9vw,2.8vh)*var(--zu));padding:0 1vw 1.2vh;max-height:calc(12vh*var(--zu));overflow:hidden;line-height:1.4}
-.bot{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:2vw;padding-bottom:1vh}#c{justify-self:end}#l3{justify-content:center;align-self:end}#l3 .lg{width:calc(21vw*var(--zlb));max-height:calc(22vh*var(--zlb))}
+.bot{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:2vw;padding-bottom:1vh}#c{justify-self:end}#l3{justify-content:center;align-self:end}#l2 .lg{width:calc(21vw*var(--zlr));max-height:calc(22vh*var(--zlr))}#l3 .lg{width:calc(21vw*var(--zlb));max-height:calc(22vh*var(--zlb))}
 .bot b{font-family:var(--fn);display:block;font-size:calc(min(9vw,15vh)*var(--zg));line-height:1}#c b{font-size:calc(min(9vw,15vh)*var(--zc))}
 .bot small{display:block;font-weight:700;font-size:calc(min(2.4vw,3.8vh)*var(--zsg));margin-top:.5vh}#c small{font-size:calc(min(2.4vw,3.8vh)*var(--zsc))}
 #g{color:var(--g)}#c{color:var(--c);text-align:right}
@@ -88,7 +88,7 @@ textarea{width:100%;height:110px;padding:8px 10px}
 .my{font-family:var(--fn);font-weight:700;font-size:calc(13cqw*var(--zy));line-height:1;color:var(--y)}
 .myl{align-self:center;font-weight:700;font-size:calc(2.8cqw*var(--zyl));color:var(--y)}
 .mr{font-size:calc(2.4cqw*var(--zr));color:var(--r);margin-top:1cqw}
-.mb{display:grid;grid-template-columns:1fr auto 1fr;align-items:end}.mc{justify-self:end}.ml3{width:calc(18cqw*var(--zlb));height:calc(9cqw*var(--zlb));justify-content:center}
+.mb{display:grid;grid-template-columns:1fr auto 1fr;align-items:end}.mc{justify-self:end}.ml3{width:calc(18cqw*var(--zlb));height:calc(9cqw*var(--zlb));justify-content:center}.ml2{width:calc(18cqw*var(--zlr));height:calc(9cqw*var(--zlr))}
 .mb b{display:block;font-family:var(--fn);font-size:calc(7.5cqw*var(--zg));line-height:1}.mc b{font-size:calc(7.5cqw*var(--zc))}.mb small{display:block;font-weight:700;font-size:calc(2.1cqw*var(--zsg))}.mc small{font-size:calc(2.1cqw*var(--zsc))}
 .mu{text-align:center;opacity:.55;font-size:calc(1.8cqw*var(--zu));margin:1cqw 0;white-space:nowrap;overflow:hidden}
 .mg{color:var(--g)}.mc{color:var(--c);text-align:right}
@@ -143,6 +143,7 @@ textarea{width:100%;height:110px;padding:8px 10px}
   <div class="card"><h4>Clock Time Zone</h4>
    <p class="sub">Sets the time shown on the clock and in the upcoming list. Countdowns stay exact whatever you pick. Schedule times are still entered in Adelaide event time.</p>
    <div class="row"><select id="tzs"></select><span class="ims" id="tzn"></span></div>
+   <div class="ims" id="syn"></div>
   </div>
   <div class="card"><h4>Time Display</h4>
    <p class="sub">Show the current time as digits, as a clock with hands, or both side by side. Resize the clock face on the sizes sliders below.</p>
@@ -239,12 +240,12 @@ function parseT(t,Y){t=t.replace(/\s+/g,' ');const out={},add=(d,it)=>{(out[d]=o
   add(d,{k:/breakfast|lunch|dinner|gala/i.test(nm)?'meal':'travel',name:nm,s:pad(H)+':'+(x[2]||'00'),e:''})}
  return out}
 /*E*/
-const CFG={url:'https://msr-clock-default-rtdb.firebaseio.com',room:'msr-pgqxxtf4vzrq'};let MODE='local';
+const CFG={url:'https://msr-clock-default-rtdb.firebaseio.com',room:'123456'};let MODE='local';
 const fix=d=>{if(d&&typeof d==='object'&&d.src&&!d.items)d.items=[];return d};
 function mkDb(listen,write){return{collection:n=>({onSnapshot:(cb,er)=>listen(n,t=>cb({docs:Object.entries(t||{}).map(([id,d])=>({id,data:()=>fix(d)})),size:Object.keys(t||{}).length}),er)}),doc:p=>({set:v=>write(p,v),delete:()=>write(p,null),onSnapshot:(cb,er)=>listen(p,t=>cb({exists:t!=null,data:()=>t}),er)})}}
 function mkBackend(){const QS=new URLSearchParams(location.search);let S={};try{if(QS.get('db')&&QS.get('room'))localStorage.setItem('msrfb',JSON.stringify({url:QS.get('db'),room:QS.get('room')}));S=JSON.parse(localStorage.getItem('msrfb')||'{}')}catch(e){}
  const u=(S.url||CFG.url||'').replace(/\/+$/,''),r=S.room||CFG.room||'';
- if(/^https:\/\/[\w.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(u)&&/^[\w-]{6,}$/.test(r)){MODE='fb';const B=u+'/rooms/'+r;
+ if(/^https:\/\/[\w.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(u)&&/^[\w-]{6,}$/.test(r)){MODE='fb';const B=u+'/rooms/'+r;SYNCFB=async()=>{const t0=Date.now(),U=B+'/clk/'+DEV+'.json',w=await fetch(U,{method:'PUT',body:'{".sv":"timestamp"}'}),t1=Date.now();if(!w.ok)throw 0;let v=await w.json();if(typeof v!=='number')v=await(await fetch(U,{cache:'no-store'})).json();if(typeof v!=='number')throw 0;return{lo:v-t1,hi:v-t0,s:'server clock'}};
   let T=null,es=null;const LS=[],ck='msrc/root',getP=q=>q.split('/').filter(Boolean).reduce((o,k)=>o&&typeof o==='object'?o[k]:undefined,T)??null,
     setP=(q,v)=>{const k=q.split('/').filter(Boolean);if(!k.length){T=v;return}if(!T||typeof T!=='object')T={};let o=T;for(const x of k.slice(0,-1))o=o[x]=o[x]&&typeof o[x]==='object'?o[x]:{};if(v===null)delete o[k[k.length-1]];else o[k[k.length-1]]=v},
     fire=()=>{for(const l of LS){const v=getP(l.p),j=JSON.stringify(v);if(j!==l.j){l.j=j;l.cb(v)}}try{localStorage.setItem(ck,JSON.stringify(T))}catch(e){}};
@@ -254,6 +255,13 @@ function mkBackend(){const QS=new URLSearchParams(location.search);let S={};try{
    (p,v)=>fetch(B+'/'+p+'.json',{method:v===null?'DELETE':'PUT',body:v===null?undefined:JSON.stringify(v)}).then(x=>{if(!x.ok)throw{code:x.status}}))}
  MODE='local';let T={};try{T=JSON.parse(localStorage.getItem('msrlocal'))||{}}catch(e){}const L=[],get=p=>p.split('/').reduce((o,k)=>o&&o[k],T);
  return mkDb((p,cb)=>{const f=()=>cb(get(p)??null);L.push(f);f()},(p,v)=>{const k=p.split('/'),l=k.pop();let o=T;for(const x of k)o=o[x]=o[x]||{};if(v===null)delete o[l];else o[l]=JSON.parse(JSON.stringify(v));try{localStorage.setItem('msrlocal',JSON.stringify(T))}catch(e){}L.forEach(f=>f());return Promise.resolve()})}
+let OFF=0,SYNCFB=null,SM=[],SRC='',ERR=0,SYNN=0;const now=()=>Date.now()+OFF;
+const DEV=(()=>{try{let d=localStorage.getItem('msrdev');if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem('msrdev',d)}return d}catch(e){return Math.random().toString(36).slice(2,10)}})();
+async function smpDate(){const t0=Date.now(),r=await fetch(location.href.split('#')[0].split('?')[0],{method:'HEAD',cache:'no-store'}),t1=Date.now(),a=+r.headers.get('age')||0,D=Date.parse(r.headers.get('date')||'');if(isNaN(D)||a>0)throw 0;return{lo:D-t1,hi:D+1000-t0,s:'web server'}}
+function applySM(){const cut=Date.now()-30*60000;SM=SM.filter(x=>x.t>cut).slice(-14);let l=SM.slice();while(l.length>1&&Math.max(...l.map(x=>x.lo))>Math.min(...l.map(x=>x.hi)))l.shift();if(!l.length)return;const lo=Math.max(...l.map(x=>x.lo)),hi=Math.min(...l.map(x=>x.hi));OFF=lo<=hi?(lo+hi)/2:(l[0].lo+l[0].hi)/2;ERR=lo<=hi?(hi-lo)/2:(l[0].hi-l[0].lo)/2;SRC=l[l.length-1].s;rSyn()}
+function rSyn(){const e=document.getElementById('syn');if(!e)return;if(!SRC){e.textContent=SYNN?'Time source: this device’s own clock (no time server reachable)':'Time source: checking…';return}const o=OFF/1000,a=Math.abs(o);e.textContent='Time source: '+SRC+' ±'+Math.max(1,Math.round(ERR))+' ms – this device is '+(a<.05?'in step':a.toFixed(1)+' s '+(o<0?'fast':'slow'))}
+async function timeSync(n){SYNN++;let fails=0;for(let i=0;i<n;i++){let s=null;try{if(SYNCFB&&fails<2)s=await SYNCFB()}catch(e){fails++}if(!s){try{s=await smpDate()}catch(e){}}if(s){s.t=Date.now();SM.push(s);applySM()}await new Promise(r=>setTimeout(r,i<n-1?230:0))}rSyn()}
+function clockLoop(){try{tick()}catch(e){}setTimeout(clockLoop,1000-now()%1000+12)}
 let db=null,docs={},all=[],curDay='',P=loadP(),Q={};
 function loadP(){try{const p=JSON.parse(localStorage.getItem('msrclk'));if(p&&p.p&&p.p[p.cur])return p}catch(e){}return{cur:'Default',p:{Default:{h:[]}}}}
 function saveP(){try{localStorage.setItem('msrclk',JSON.stringify(P))}catch(e){}}
@@ -268,7 +276,7 @@ function vis(i){const h=hid();return i.src==='t'?!h.has(i.k==='meal'?'Meals':'Tr
 function rebuild(){all=[];for(const[id,d]of Object.entries(docs))for(const it of d.items||[])all.push({...it,src:d.src,date:d.date,doc:id,a:ts(d.date,it.s),b:it.e?ts(d.date,it.e):0});all.sort((x,y)=>x.a-y.a)}
 const hmm=ms=>{const m=Math.max(0,Math.ceil(ms/60000));return pad(m/60|0)+':'+pad(m%60)};
 const hms=ms=>{let s=Math.max(0,Math.floor(ms/1000));return pad(s/3600|0)+':'+pad(s/60%60|0)+':'+pad(s%60)};
-function tick(){const n=Date.now(),p=wall(n);$('#now').textContent=DTS?DTS.format(n):pad(p.hour)+':'+pad(p.minute)+':'+pad(p.second);if(!$('#pn').hidden)$('#tzn').textContent='Clock shows '+$('#now').textContent;
+function tick(){const n=now(),p=wall(n);$('#now').textContent=DTS?DTS.format(n):pad(p.hour)+':'+pad(p.minute)+':'+pad(p.second);if(!$('#pn').hidden)$('#tzn').textContent='Clock shows '+$('#now').textContent;
  if(document.documentElement.dataset.an!=='digital'){const q=$('#now').textContent.split(':').map(Number);if(q.length===3){$('#hrH').setAttribute('transform','rotate('+(q[0]%12+q[1]/60)*30+')');$('#hrM').setAttribute('transform','rotate('+(q[1]+q[2]/60)*6+')');$('#hrS').setAttribute('transform','rotate('+q[2]*6+')')}}
  const v=all.filter(vis),S=v.filter(i=>i.src==='s'),many=new Set(S.flatMap(i=>i.cat.split(' & '))).size>1,lab=i=>(many&&i.cat?i.cat+' – ':'')+i.name;
  const nx=S.find(i=>i.a>n),ru=S.filter(i=>i.a<=n&&i.b>n),g=v.find(i=>i.a>n&&((i.src==='t'&&i.k!=='meal')||(i.src==='s'&&/brief/i.test(i.name)))),c=v.find(i=>i.a>n&&i.k==='meal');
@@ -283,12 +291,13 @@ function mut(id,iid,fn,rip){const d=JSON.parse(JSON.stringify(docs[id])),it=d.it
  if(rip&&dl)for(const x of d.items)if(x!==it&&m(x.s)>=o){x.s=hm(m(x.s)+dl);if(x.e)x.e=hm(m(x.e)+dl)}
  d.items.sort((a,b)=>m(a.s)-m(b.s));docs[id]=d;save(id)}
 const hue=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)%360};
+const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],dlab=d=>{const[y,m,a]=d.split('-').map(Number);return isNaN(y)?d:WD[new Date(Date.UTC(y,m-1,a)).getUTCDay()]+' '+pad(a)+'-'+pad(m)+'-'+y};
 function rPn(){if($('#pn').hidden)return;const h=hid(),at=[...new Set(all.filter(i=>i.src==='s').flatMap(i=>i.cat.split(' & ')))].sort(),chip=a=>`<label class="chip"><input type="checkbox" data-a="${esc(a)}" ${h.has(a)?'':'checked'}><span>${esc(a)}</span></label>`;
  $('#flt').innerHTML=at.length?at.map(chip).join(''):'<span class="sub">Import an event schedule to list its series here.</span>';
  $('#flt2').innerHTML=['Travel','Meals'].map(chip).join('');
  $('#pf').innerHTML=Object.entries(plist()).sort((a,b)=>a[0]==='default'?-1:b[0]==='default'?1:a[1].n.localeCompare(b[1].n)).map(([k,v])=>`<option value="${esc(k)}" ${k===curId()?'selected':''}>${esc(v.n)}</option>`).join('');$('#delp').disabled=curId()==='default';
- const ds=[...new Set(all.map(i=>i.date))].sort();if(!ds.includes(curDay))curDay=ds.find(d=>d>=new Date().toISOString().slice(0,10))||ds[0]||'';
- $('#dy').innerHTML=ds.map(d=>`<option ${d===curDay?'selected':''}>${d}</option>`).join('');
+ const ds=[...new Set(all.map(i=>i.date))].sort();if(!ds.includes(curDay))curDay=ds.find(d=>d>=(q=>q.year+'-'+pad(q.month)+'-'+pad(q.day))(wall(now())))||ds[0]||'';
+ $('#dy').innerHTML=ds.map(d=>`<option value="${d}" ${d===curDay?'selected':''}>${dlab(d)}</option>`).join('');
  const rows=all.filter(i=>i.date===curDay);
  $('#ed').innerHTML=rows.length?rows.map(i=>{const lb=i.cat||(i.k==='meal'?'Meal':'Travel'),tg=lb.split(' & ')[0];return `<div class="er${vis(i)?'':' dim'}" data-d="${esc(i.doc)}" data-i="${esc(i.id)}"><div class="ln1"><span class="tag" title="${esc(lb)}" style="background:hsl(${hue(tg)} 55% 62%)">${esc(lb)}</span><input data-f="name" aria-label="Name" value="${esc(i.name)}"></div><div class="ln2"><label>Start<input type="time" data-f="s" value="${esc(i.s)}"></label><label>End<input type="time" data-f="e" value="${esc(i.e)}"></label><label>Mins<input type="number" min="0" data-f="d" value="${i.e?m(i.e)-m(i.s):''}"></label><div class="acts"><button data-sh="-5" aria-label="5 minutes earlier">&minus;5</button><button data-sh="5" aria-label="5 minutes later">+5</button><button data-x="1" aria-label="Delete item">&#10005;</button></div></div></div>`}).join(''):'<p class="sub" style="margin:0">Nothing on this day yet. Import a schedule or add an item below.</p>';
  const cnt=s=>{const d=Object.values(docs).filter(x=>x.src===s);return d.length?'Loaded: '+d.reduce((a,x)=>a+(x.items||[]).length,0)+' items over '+d.length+' days':'Nothing loaded yet'};
@@ -296,7 +305,7 @@ function rPn(){if($('#pn').hidden)return;const h=hid(),at=[...new Set(all.filter
 $('#t-vw').onchange=e=>{const a=e.target.dataset.a;if(!a)return;const s=hid(),id=curId();e.target.checked?s.delete(a):s.add(a);putP(id,plist()[id].n,[...s]);rPn();tick()};
 $('#fa').onclick=()=>{const id=curId();putP(id,plist()[id].n,[...hid()].filter(x=>x==='Travel'||x==='Meals'));rPn();tick()};
 $('#fn').onclick=()=>{const o=hid(),id=curId();putP(id,plist()[id].n,[...new Set(all.flatMap(i=>i.src==='s'?i.cat.split(' & '):[]))].concat(['Travel','Meals'].filter(x=>o.has(x))));rPn();tick()};
-let TAB='tm';function showTab(t){TAB=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.tp').forEach(p=>p.classList.toggle('on',p.id==='t-'+t));$('#pn').scrollTop=0;if(t==='lk')rTh();if(t==='im')fbFill();rPn()}
+let TAB='tm';function showTab(t){TAB=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.tp').forEach(p=>p.classList.toggle('on',p.id==='t-'+t));$('#pn').scrollTop=0;if(t==='lk'){rTh();rSyn()}if(t==='im')fbFill();rPn()}
 $('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.t)};
 $('#pf').onchange=e=>{P.sel=e.target.value;saveP();rPn();tick()};
 $('#addp').onclick=()=>{const n=cleanN($('#npn').value);if(!n)return;const l=plist();let id=Object.keys(l).find(k=>l[k].n.toLowerCase()===n.toLowerCase());if(!id){id='p-'+slug(n);if(l[id])id+='-'+rid();putP(id,n,[])}P.sel=id;saveP();$('#npn').value='';rPn();tick()};
@@ -313,14 +322,14 @@ const DC={bg:'#050505',fg:'#ffffff',y:'#f4f03a',g:'#8be04e',c:'#4fd6ea',r:'#ffff
 const TZL=[['Australia/Brisbane','Brisbane (AEST, no daylight saving)'],['Australia/Adelaide','Adelaide (event time)'],['Australia/Sydney','Sydney / Melbourne'],['Australia/Perth','Perth'],['Australia/Darwin','Darwin'],['Pacific/Auckland','Auckland'],['device',"This device's own time"]],DT='Australia/Brisbane';
 const FONTS={arial:{n:'Arial',f:'Arial,Helvetica,sans-serif'},system:{n:'System',f:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'},verdana:{n:'Verdana',f:'Verdana,Geneva,sans-serif'},impact:{n:'Impact',f:'Impact,"Arial Narrow Bold",sans-serif'},georgia:{n:'Georgia',f:'Georgia,serif'},courier:{n:'Courier New',f:'"Courier New",ui-monospace,monospace'},
  rcond:{n:'Roboto Condensed (web)',f:'"Roboto Condensed",Arial,sans-serif',g:'Roboto+Condensed:wght@400;700'},bcond:{n:'Barlow Condensed (web)',f:'"Barlow Condensed",Arial,sans-serif',g:'Barlow+Condensed:wght@400;700'},oswald:{n:'Oswald (web)',f:'Oswald,Arial,sans-serif',g:'Oswald:wght@400;700'},raj:{n:'Rajdhani (web)',f:'Rajdhani,Arial,sans-serif',g:'Rajdhani:wght@400;700'},orb:{n:'Orbitron (web)',f:'Orbitron,Arial,sans-serif',g:'Orbitron:wght@400;700'},rmono:{n:'Roboto Mono (web)',f:'"Roboto Mono",ui-monospace,monospace',g:'Roboto+Mono:wght@400;700'},stm:{n:'Share Tech Mono (web)',f:'"Share Tech Mono",ui-monospace,monospace',g:'Share+Tech+Mono'}};
-const DZ={l:1,lb:1,n:1,k:1,y:1,yl:1,r:1,u:1,g:1,sg:1,c:1,sc:1},SL={l:'Top logos',lb:'Bottom logo',n:'Current time',k:'Analogue clock',y:'Main countdown',yl:'Main countdown label',r:'Current session',u:'Upcoming line',g:'Briefings countdown',sg:'Briefings label',c:'Meals countdown',sc:'Meals label'},COL={l:'fg',lb:'fg',n:'fg',k:'fg',y:'y',yl:'y',r:'r',u:'fg',g:'g',sg:'g',c:'c',sc:'c'};
+const DZ={l:1,lr:1,lb:1,n:1,k:1,y:1,yl:1,r:1,u:1,g:1,sg:1,c:1,sc:1},SL={l:'Top left logo',lr:'Top right logo',lb:'Bottom centre logo',n:'Current time',k:'Analogue clock',y:'Main countdown',yl:'Main countdown label',r:'Current session',u:'Upcoming line',g:'Briefings countdown',sg:'Briefings label',c:'Meals countdown',sc:'Meals label'},COL={l:'fg',lr:'fg',lb:'fg',n:'fg',k:'fg',y:'y',yl:'y',r:'r',u:'fg',g:'g',sg:'g',c:'c',sc:'c'};
 const PV=`<div class="mw"><div class="mini" role="img" aria-label="Preview of the clock">
     <div class="mt"><span class="ml ml1"></span><span class="mctr"><svg class="mf" viewBox="-100 -100 200 200"><use href="#faceSym" x="-100" y="-100" width="200" height="200"/><line x1="0" y1="10" x2="0" y2="-50" stroke="currentColor" stroke-width="8" stroke-linecap="round" transform="rotate(320.5)"/><line x1="0" y1="12" x2="0" y2="-76" stroke="currentColor" stroke-width="5" stroke-linecap="round" transform="rotate(246.7)"/><line x1="0" y1="18" x2="0" y2="-84" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="rotate(42)"/><circle r="5" fill="currentColor"/></svg><span class="mn">10:41:07</span></span><span class="ml ml2"></span></div>
     <div class="mm"><div class="my">01:03:24</div><div class="myl">Qualifying Part 1</div><div class="mr">NOW: Practice 2 &ndash; ends in 00:12:30</div></div>
     <div class="mu">21:00 VCS Paddock Closed &middot; Tomorrow 07:30 VCS Paddock Open</div>
     <div class="mb"><span class="mg"><b>02:48</b><small>Next Briefing</small></span><span class="ml ml3"></span><span class="mc"><b>02:33</b><small>Lunch</small></span></div>
    </div></div>`;document.querySelectorAll('.pvh').forEach(e=>e.innerHTML=PV);
-function zc(z){const o={...DZ};if(z&&typeof z==='object'){const ok=v=>typeof v==='number'&&v>=.3&&v<=3;for(const k in DZ)if(ok(z[k]))o[k]=z[k];if(ok(z.s)){if(!ok(z.sg))o.sg=z.s;if(!ok(z.sc))o.sc=z.s}}return o}
+function zc(z){const o={...DZ};if(z&&typeof z==='object'){const ok=v=>typeof v==='number'&&v>=.3&&v<=4;for(const k in DZ)if(ok(z[k]))o[k]=z[k];if(ok(z.l)&&!ok(z.lr))o.lr=z.l;if(ok(z.s)){if(!ok(z.sg))o.sg=z.s;if(!ok(z.sc))o.sc=z.s}}return o}
 let TH=null,DTF=null,DTS=null,TLG={};const vimg=x=>typeof x==='string'&&/^data:image\//.test(x)?x:'';
 function lgs(t){let L;if(P.loc&&P.lt)L=t.logos&&typeof t.logos==='object'?t.logos:{tl:t.logo,tr:t.logo};else L=Object.keys(TLG).length?TLG:{tl:t.logo,tr:t.logo};return{tl:vimg(L.tl),tr:vimg(L.tr),bc:vimg(L.bc)}}const FL={},hmz=ms=>DTF?DTF.format(ms):'';
 function fam(v){v=String(v||'');if(v.startsWith('custom:')){const n=v.slice(7).replace(/[^\w \-]/g,'').trim();return n?'"'+n+'",Arial,sans-serif':FONTS.arial.f}return(FONTS[v]||FONTS.arial).f}
@@ -333,7 +342,7 @@ function rTh(){const t=eth();$('#ans').value=t.an;for(const k of['tl','tr','bc']
  $('#cols').innerHTML=Object.keys(CL).map(k=>`<label class="sw"><input type="color" data-k="${k}" value="${esc(t.c[k])}"><span>${CL[k]}</span></label>`).join('');
  $('#tzs').innerHTML=TZL.map(([v,l])=>`<option value="${esc(v)}" ${v===t.tz?'selected':''}>${esc(l)}</option>`).join('')+(TZL.some(x=>x[0]===t.tz)?'':`<option value="${esc(t.tz)}" selected>${esc(t.tz)}</option>`);
  for(const[r,sel,inp]of[['n','#fnn','#fnc'],['t','#fnt','#ftc']]){const v=t.f[r],cu=v.startsWith('custom:');$(sel).innerHTML=Object.entries(FONTS).map(([k,o])=>`<option value="${k}" ${k===v?'selected':''}>${esc(o.n)}</option>`).join('')+`<option value="custom" ${cu?'selected':''}>Custom (installed on this device)</option>`;$(inp).hidden=!cu;if(document.activeElement!==$(inp))$(inp).value=cu?v.slice(7):''}
- $('#szs').innerHTML=Object.keys(DZ).map(k=>`<label class="sl" style="--sc:var(--${COL[k]})"><span>${SL[k]}</span><output>${Math.round(t.z[k]*100)}%</output><input type="range" min="30" max="250" step="5" data-z="${k}" value="${Math.round(t.z[k]*100)}"></label>`).join('')}
+ $('#szs').innerHTML=Object.keys(DZ).map(k=>`<label class="sl" style="--sc:var(--${COL[k]})"><span>${SL[k]}</span><output>${Math.round(t.z[k]*100)}%</output><input type="range" min="30" max="${['l','lr','lb'].includes(k)?400:250}" step="5" data-z="${k}" value="${Math.round(t.z[k]*100)}"></label>`).join('')}
 function saveTh(f){const o=eth(),t=eth();f(t);
  if(P.loc){P.lt=t;saveP();applyTh();rTh();return}
  const lg=t.logos,od=o.logos,legacy=!Object.keys(TLG).length,th={...t};delete th.logos;
@@ -390,6 +399,6 @@ $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():d
  if(!db){st('Local only – sync unavailable');return}
  const t=setTimeout(()=>st('Sync is slow…'),10000);
  db.collection('days').onSnapshot(s=>{clearTimeout(t);docs={};s.docs.forEach(d=>docs[d.id]=d.data());rebuild();tick();if(!$('#pn').contains(document.activeElement))rPn();st((MODE==='local'?'Not synced \u2013 connect on the Import tab · ':'Synced · ')+s.size+' days')},e=>st('Sync error: '+e.code));db.doc('cfg/theme').onSnapshot(s=>{TS=s.exists?s.data():null;applyTh();if(!$('#pn').contains(document.activeElement))rTh()},()=>{});for(const k of['tl','tr','bc'])db.doc('cfg/logo-'+k).onSnapshot(s=>{const d=s.exists?s.data():null;if(d&&vimg(d.d))TLG[k]=d.d;else delete TLG[k];applyTh();if(!$('#pn').contains(document.activeElement))rTh()},()=>{});db.collection('profiles').onSnapshot(s=>{PR={};s.docs.forEach(d=>{const v=d.data();if(v&&typeof v.n==='string')PR[d.id]={n:cleanN(v.n)||'Profile',h:nh(v.h)}});rPn();tick()},()=>{});setTimeout(migP,4000)})();
-applyTh();setInterval(tick,250);
+applyTh();clockLoop();timeSync(8);setInterval(()=>timeSync(3),300000);document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&(tick(),timeSync(3)));
 try{const wl=()=>navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});wl();document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&wl())}catch(e){}
 </script></body></html>
