@@ -122,7 +122,7 @@ html[data-olf="gradient"] .olb{background:linear-gradient(180deg,var(--fl),trans
 html[data-olf="stripes"] .olb{background:repeating-linear-gradient(135deg,var(--fl) 0 .8vmin,transparent .8vmin 1.6vmin)}
 html[data-olf="dots"] .olb{background:radial-gradient(circle,var(--fl) 30%,transparent 33%) 0 0/1.4vmin 1.4vmin}
 .olb:empty:not(img){background:none!important}
-#clk{position:relative;z-index:1}.tfx{-webkit-text-stroke:var(--tsw,0px) var(--tsc,#000);paint-order:stroke fill;text-shadow:var(--tss,none)}
+#clk{position:relative;z-index:1}.tfx{-webkit-text-stroke:var(--tsw,0px) var(--tsc,#000);paint-order:stroke fill;stroke-linejoin:round;text-shadow:var(--tss,none);letter-spacing:var(--tsl,0px)}.tfx .dg,.tfx .dc{letter-spacing:0;margin:0 calc(var(--tsl,0px)/2)}.tfx .u{margin-left:calc(.06em + var(--tsl,0px))}
 #bgi{position:fixed;inset:0;z-index:0;pointer-events:none;background:center/cover no-repeat}
 
 .dz{display:none}
@@ -461,7 +461,7 @@ function rLib(t,dl,dr){const L=libList();for(const k of['tl','tr','bc']){const e
  const used=new Set(Object.values(t.logos)),h=L.map((d,x)=>`<span class="lpw"><span class="lth"><img alt="" src="${d}"></span>${used.has(d)?'':`<button class="lpx" data-ld="${x}" title="Remove from library" aria-label="Remove from library">&times;</button>`}</span>`).join('')||'<span class="sub">No images yet – add some above or upload one to a position.</span>',e=$('#lgl');if(e._h!==h){e._h=h;e.innerHTML=h}}
 const nm=(v,lo,hi,df)=>{v=+v;return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):df},hxc=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;
 const TXK=['w','n','y','yl','r','u','g','c'];
-function applyTx(x){for(const k of TXK)document.querySelectorAll(OLS[k]).forEach(e=>e.classList.toggle('tfx',!!x.f[k]));const s=document.documentElement.style,q=(h,a)=>{const n=parseInt(h.slice(1),16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')'},m={br:[1,1],b:[0,1],bl:[-1,1],c:[0,0]}[x.s.r]||[1,1],d=x.s.d*.2,k=x.s.b*.3;s.setProperty('--tsw',x.o.on?(x.o.w*.2)+'vmin':'0px');s.setProperty('--tsc',x.o.c);s.setProperty('--tss',x.s.on?(m[0]*d)+'vmin '+(m[1]*d)+'vmin '+k+'vmin '+q(x.s.c,x.s.a/100):'none')}
+function applyTx(x){for(const k of TXK)document.querySelectorAll(OLS[k]).forEach(e=>e.classList.toggle('tfx',!!x.f[k]));const s=document.documentElement.style,q=(h,a)=>{const n=parseInt(h.slice(1),16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')'},m={br:[1,1],b:[0,1],bl:[-1,1],c:[0,0]}[x.s.r]||[1,1],d=x.s.d*.2,k=x.s.b*.3;s.setProperty('--tsw',x.o.on?(x.o.w*.2)+'vmin':'0px');s.setProperty('--tsl',x.o.on?(x.o.w*.2)+'vmin':'0px');s.setProperty('--tsc',x.o.c);s.setProperty('--tss',x.s.on?(m[0]*d)+'vmin '+(m[1]*d)+'vmin '+k+'vmin '+q(x.s.c,x.s.a/100):'none')}
 function rdTx(){return{f:Object.fromEntries([...document.querySelectorAll('#txf [data-tf]')].map(c=>[c.dataset.tf,c.checked])),o:{on:$('#txo').checked,w:+$('#txw').value,c:$('#txc').value},s:{on:$('#txs').checked,r:$('#txr').value,d:+$('#txsd').value,b:+$('#txsb').value,a:+$('#txsa').value,c:$('#txsc').value}}}
 function txOut(x){$('#txwv').textContent=x.o.w;$('#txsdv').textContent=x.s.d;$('#txsbv').textContent=x.s.b;$('#txsav').textContent=x.s.a+'%'}
 function applyBg(t){const e=$('#bgi');if(e._d!==t.bg.d){e._d=t.bg.d;e.style.backgroundImage=t.bg.d?'url("'+t.bg.d+'")':'none'}e.style.opacity=t.bg.d?t.bg.o:0;e.style.backgroundSize=t.bg.f}
