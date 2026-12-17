@@ -141,7 +141,14 @@ html[data-wv="1"] #fnum .n12{display:block!important}html[data-wv="1"] #clk{poin
 .sl input{grid-column:1/-1;padding:0;min-height:32px;border:0;background:none;accent-color:var(--sc,var(--ac));width:100%}
 .cb{width:26px;height:22px;padding:0;border:1px solid #666;border-radius:4px;cursor:pointer;background:none;vertical-align:middle}.slt{display:inline-flex;align-items:center;gap:8px}.sl input.cb{grid-column:auto;width:26px;min-height:0;height:22px;border:1px solid #666;border-radius:4px;cursor:pointer}.cbr{padding:0 6px;font-size:13px;line-height:20px;border-radius:4px}
 .sl output{color:var(--sc,var(--mut));font-size:13px}
-#y .dm{opacity:.2}html[data-hu="0"] #y .u,html[data-hu="0"] .my .u,html[data-hu="0"] .fs .u{display:none}#now .ap,#wvt .ap{font-size:.36em;font-weight:700;margin-left:.2em;letter-spacing:0;vertical-align:baseline}.fs>div{display:flex;flex-direction:column;gap:2px}.fs small{font:400 11px Arial,sans-serif;color:#8a8a8a}.fs em{font-style:normal;font-family:var(--fc,var(--fn));font-size:28px;font-weight:700;color:var(--fg)}.fs{gap:8px 28px}html[data-cn="0"] #now,html[data-cn="0"] .mn{display:none}
+#y .dm{opacity:.2}html[data-hu="0"] #y .u,html[data-hu="0"] .my .u,html[data-hu="0"] .fs .u{display:none}
+.fxw{position:sticky;top:var(--phh,148px);z-index:4;background:var(--p,#1b1b1b);padding:6px 0;margin-bottom:8px;box-shadow:0 10px 10px -8px rgba(0,0,0,.8)}
+.fx{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 22px;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:10px 14px}
+.fx>div{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.fx small{font:400 11px Arial,sans-serif;color:#8a8a8a}.fx [class^=s-]{display:inline-block;font-style:normal;font-weight:700}
+.fx .s-n{font-family:var(--fc,var(--fn));font-size:28px;color:var(--fg)}.fx .s-y,.fx .s-g,.fx .s-c{font-family:var(--fn);font-size:28px;line-height:1.1}.fx .s-y{color:var(--y);font-size:34px}.fx .s-g{color:var(--g)}.fx .s-c{color:var(--c)}
+.fx .s-yl,.fx .s-r,.fx .s-w,.fx .s-u,.fx .s-cg{font-family:var(--ft);font-size:15px}.fx .s-yl{color:var(--y)}.fx .s-r{color:var(--r)}.fx .s-w{color:var(--wn)}.fx .s-u{color:var(--fg)}.fx .s-cg{color:var(--cg)}
+.pvh{position:sticky;top:var(--phh,148px);z-index:4;background:var(--p,#1b1b1b);padding:6px 0 0;margin-bottom:4px;box-shadow:0 10px 10px -8px rgba(0,0,0,.8)}.pvh .mw{max-width:min(440px,56vh)}
+#now .ap,#wvt .ap{font-size:.36em;font-weight:700;margin-left:.2em;letter-spacing:0;vertical-align:baseline}.fs>div{display:flex;flex-direction:column;gap:2px}.fs small{font:400 11px Arial,sans-serif;color:#8a8a8a}.fs em{font-style:normal;font-family:var(--fc,var(--fn));font-size:28px;font-weight:700;color:var(--fg)}.fs{gap:8px 28px}html[data-cn="0"] #now,html[data-cn="0"] .mn{display:none}
 #y,#yl{width:fit-content;margin-left:auto;margin-right:auto}#g{justify-self:start}#up{justify-self:center}
 .olb{outline:var(--olw,2px) var(--ols,solid) var(--olc,currentColor);outline-offset:calc(var(--olw,2px)/-2);border-radius:3px;padding:calc(var(--olw,2px)/2 + 3px) calc(var(--olw,2px)/2 + 7px)}.olb:empty:not(img){outline:none;padding:0}
 .olb{--fl:color-mix(in srgb,var(--olc,currentColor) var(--olfd,22%),#000)}
@@ -372,12 +379,23 @@ html[data-ol="1"] .top{margin-bottom:calc(var(--olw,2px) + 4px)}html[data-ol="1"
    <div class="row"><button id="rz">Reset sizes</button><button id="rc">Reset colours</button></div>
   </div>
   <div class="card"><h4>Fonts, Text Effects &amp; Outlines</h4>
+   <div class="fxw"><div class="fx" aria-hidden="true">
+    <div><small>Current time</small><em class="s-n">11:58:42</em></div>
+    <div><small>Main countdown</small><b class="s-y">01:03:24</b></div>
+    <div><small>Main label</small><span class="s-yl">Next: Qualifying 1</span></div>
+    <div><small>Current session</small><span class="s-r">NOW: Practice 2 &ndash; ends in 12:30</span></div>
+    <div><small>Briefings</small><b class="s-g">14:30</b></div>
+    <div><small>Meals</small><b class="s-c">18:00</b></div>
+    <div><small>Warnings</small><span class="s-w">&#9888; Pit lane closing</span></div>
+    <div><small>Schedule changes</small><span class="s-cg">CHANGE &middot; Race 2 now 15:10</span></div>
+    <div><small>Upcoming line</small><span class="s-u">14:25 Race 2 &middot; 15:10 Race 3</span></div>
+   </div></div>
    <h5 class="sh" style="margin-top:4px;border-top:0;padding-top:0">Fonts</h5>
    <p class="sub">Numbers covers the clock and countdowns. Text covers the labels and the upcoming line. Web fonts load from Google Fonts and need internet the first time they are used.</p>
    <div class="row"><label class="lab">Numbers <select id="fnn"></select></label><input id="fnc" placeholder="Installed font name" hidden></div>
    <div class="row"><label class="lab">Text <select id="fnt"></select></label><input id="ftc" placeholder="Installed font name" hidden></div>
    <div class="row"><label class="lab">Current time <select id="fnk"></select></label><input id="fkc" placeholder="Installed font name" hidden></div>
-   <div class="fs" aria-hidden="true"><div><small>Current time</small><em>11:58:42</em></div><div><small>Main countdown</small><b>01<i class="u">h</i>:03<i class="u">m</i>:24<i class="u">s</i></b></div><div><small>Text</small><span>Next: Qualifying Part 1 <span class="yt">14:05–14:25</span></span></div></div>
+   
    <div id="txcard">
    <h5 class="sh">Text Effects</h5>
    <p class="sub">Choose which parts of the clock get an outline and shadow. Sizes scale with the screen.</p>
@@ -560,7 +578,7 @@ function putP(id,n,h){h=[...new Set(h)].filter(x=>x!=='~2').concat('~2');PR[id]=
 function migP(){if(P.mig||!db)return;P.mig=1;saveP();const l=P.p||{};for(const n of Object.keys(l)){const h=nh(l[n].h);if(n==='Default'&&!h.length)continue;const id=n==='Default'?'default':'p-'+slug(n);if(!PR[id])putP(id,cleanN(n)||n,h)}}
 const st=s=>{const e=$('#st');e.textContent=s;e.className=/fail|error|slow|nothing|could not|too large|not synced/i.test(s)?'warn':''};
 function vis(i){const h=hid();return i.src==='t'?!h.has(KLB[i.k]||'Travel'):i.cat.split(' & ').some(c=>!h.has(c))}
-const OLN={cg:'Schedule changes',w:'Warnings',n:'Current time',k:'Analogue clock',y:'Main countdown',yl:'Main label',r:'Current session',u:'Upcoming line',g:'Briefings',c:'Meals',l:'Top left logo',lr:'Top right logo',lb:'Bottom logo'},OLS={cg:'#chg',w:'#wn',n:'#now',k:'#face',y:'#y',yl:'#yl',r:'#run',u:'#up',g:'#g',c:'#c',l:'#l1 .lg',lr:'#l2 .lg',lb:'#l3 .lg'};
+const OLN={cg:'Schedule changes',w:'Warnings',n:'Current time',k:'Analogue clock',y:'Main countdown',yl:'Main label',r:'Current session',u:'Upcoming line',g:'Briefings',c:'Meals',l:'Top left logo',lr:'Top right logo',lb:'Bottom logo'},OLS={cg:'#chg',w:'#wn',n:'#now',k:'#face',y:'#y',yl:'#yl',r:'#run',u:'#up',g:'#g',c:'#c',l:'#l1 .lg',lr:'#l2 .lg',lb:'#l3 .lg'};for(const k of['n','y','yl','r','u','g','c','w','cg'])OLS[k]+=',.fx .s-'+k;
 function applyOl(t){const s=document.documentElement.style,on=t.ol.on,CM={cg:'cg',n:'fg',k:'fg',y:'y',yl:'y',r:'r',w:'wn',u:'fg',g:'g',c:'c',l:'fg',lr:'fg',lb:'fg'},col=k=>String(t.ol.m==='custom'?t.ol.c:t.c[CM[k]]).toLowerCase(),act=k=>on&&t.ol.f[k],gp=(a,b)=>act(a)&&act(b)&&col(a)===col(b)?'0px':'calc(var(--olw,2px) + 5px)';document.documentElement.dataset.ol=on?'1':'0';document.documentElement.dataset.olm=act('y')&&act('yl')&&col('y')===col('yl')?'1':'0';s.setProperty('--g-yl',gp('y','yl'));s.setProperty('--g-r',gp('yl','r'));s.setProperty('--g-w',gp('r','w'));s.setProperty('--olw',(t.ol.ls==='double'?Math.max(3,t.ol.w):t.ol.w)+'px');s.setProperty('--ols',t.ol.ls);s.setProperty('--olfd',t.ol.fd+'%');document.documentElement.dataset.olf=t.ol.fs;if(t.ol.m==='custom')s.setProperty('--olc',t.ol.c);else s.removeProperty('--olc');for(const k in OLS)document.querySelectorAll(OLS[k]).forEach(e=>e.classList.toggle('olb',t.ol.on&&t.ol.f[k]))}
 const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
 function buildNums(rn){const P=(r,k)=>{const a=k*Math.PI/6;return 'x="'+(r*Math.sin(a)).toFixed(1)+'" y="'+(-r*Math.cos(a)).toFixed(1)+'"'};let a='',b='';for(let h=1;h<=12;h++){a+='<text '+P(rn?67:64,h)+' font-size="'+(rn?13:16)+'">'+(rn?ROM[h-1]:h)+'</text>';b+='<text '+P(46,h)+' font-size="10" opacity=".75">'+(h+12)+'</text>'}document.getElementById('fnum').innerHTML='<g class="n12">'+a+'</g><g class="n24">'+b+'</g>'}
