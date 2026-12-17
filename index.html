@@ -205,6 +205,8 @@ html[data-lp=mid] .lw>.lgw{position:fixed;top:50%;transform:translateY(-50%);fle
 .nxr{font-size:var(--nxrf,min(3vw,4.2vh))}.nxr.now b,.nxr.now i{color:var(--r)}.nxr u{text-decoration:none;color:#667;padding:0 .5em;cursor:pointer;flex:0 0 auto}.nxr.al{font-weight:700;border-top:1px solid #333}.nxr.al.wr span{color:var(--wn);white-space:normal}.nxr.al.cr span{color:var(--cg);white-space:normal}.nxr.al.bmr span{color:var(--bm);white-space:normal}
 .nxa{display:flex;justify-content:center;gap:2vw;margin-top:1.5vh}.nxa button{font:700 min(2.8vw,3.6vh) var(--ft,Arial,sans-serif);padding:.5em 1.2em;border-radius:.6em;background:#222;color:#ddd;border:1px solid #555;cursor:pointer;min-height:0}
 #run,#up,#wn,#chg,#g,#c{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}#run .rl *,#wn .wl *,#up .upi *{pointer-events:none}
+#nxk{position:absolute;top:1.2vh;left:0;right:0;text-align:center;font-family:var(--fc,var(--fn));font-weight:700;font-size:min(5.4vw,8vh);color:var(--fg);line-height:1.05;pointer-events:none;white-space:nowrap}#nxk .dg{width:calc(var(--dwc,var(--dw,.6))*1em)}#nxk .ap{font-size:.36em;font-weight:700;margin-left:.2em;letter-spacing:0}
+#nxm{top:10.5vh}#nx .nxc{padding-top:19vh}#nx[data-m=now] .nxs{font-size:min(10vw,16vh)}#nx[data-m=g] .nxn,#nx[data-m=c] .nxn{font-size:min(13vw,21vh)}
 .mini{position:relative;isolation:isolate}.mbgi{position:absolute;inset:0;z-index:-1;background:center/cover no-repeat;pointer-events:none;opacity:0}.pvh.bgd .mini[style*=grab]{cursor:grab}
 #bgi{position:fixed;inset:0;z-index:0;pointer-events:none;background:center/cover no-repeat}
 
@@ -231,7 +233,7 @@ html[data-ol="1"] .top{margin-bottom:calc(var(--olw,2px) + 4px)}html[data-ol="1"
  <div class="qkr"><button type="button" id="qkal" data-need>Alert all screens</button><button type="button" id="qkad">Add another</button><button type="button" id="qked" data-need>Open in Edit Times</button></div>
  <div id="qkm" style="color:#ff9f1c;min-height:1.2em;font-size:14px"></div>
  <div style="display:flex;justify-content:flex-end"><button type="button" id="qkc">Close</button></div></div></div>
-<div id="nx" hidden><div id="nxm"></div><div class="nxc"><div class="nxh"></div><div class="nxn"></div><div class="nxt"></div><div class="nxs"></div><div class="nxp" hidden><i></i></div><div class="nxl"></div><div class="nxa"></div><div class="nxf">Tap anywhere to close</div></div></div>
+<div id="nx" hidden><div id="nxk"></div><div id="nxm"></div><div class="nxc"><div class="nxh"></div><div class="nxn"></div><div class="nxt"></div><div class="nxs"></div><div class="nxp" hidden><i></i></div><div class="nxl"></div><div class="nxa"></div><div class="nxf">Tap anywhere to close</div></div></div>
 <div id="wv" hidden><div id="wvs"></div><div id="wvr"><div id="wvt"></div><div id="wvd"></div><div id="wvh" hidden><div id="wvx"></div></div><div id="wvb" hidden></div><div id="wvg" hidden><div id="wvy"></div></div></div></div>
 <div class="fab" style="left:6px"><button id="op" title="Setup (S)">SETUP</button></div>
 <div class="fab" style="left:84px"><button id="qab" title="Quick add an item (A)">＋ ADD</button></div>
@@ -1049,7 +1051,7 @@ function nxUpd(){const n=now(),v=all.filter(vis),S=v.filter(i=>i.src==='s'),tdn=
  else if(NXM==='day'){const R=v.filter(i=>i.a>n||(i.a<=n&&(i.b||i.a)>n)),td=R.filter(i=>dtStr(i.a,false)===tdn),tm0=R.filter(i=>dtStr(i.a,false)!==tdn),d1=tm0.length?dtStr(tm0[0].a,false):'',tm=tm0.filter(i=>dtStr(i.a,false)===d1),nl=tm0.length&&d1===dtStr(n+864e5,false)?'TOMORROW':tm0.length?dtStr(tm0[0].a,true).toUpperCase():'',rows=td.slice(0,14).map(i=>row(i,i.a<=n?' now':'',i.a<=n?'NOW':'in '+ago(i.a-n)));
   H='TODAY \u00b7 '+dtStr(n,true).toUpperCase();if(td.length>14)rows.push('<div class="nxh" style="font-size:.7em">+ '+(td.length-14)+' more</div>');
   if(td.length<8&&tm.length){rows.push('<div class="nxh" style="font-size:.7em">'+(td.length?'THEN ':'')+nl+'</div>');tm.slice(0,Math.max(3,8-td.length)).forEach(i=>rows.push(row(i,'','in '+ago(i.a-n))))}
-  if(!rows.length)N='Nothing more scheduled';LH=rows.join('');fs=Math.max(2.4,Math.min(5.4,72/((rows.length+1)*1.75)))}
+  if(!rows.length)N='Nothing more scheduled';LH=rows.join('');fs=Math.max(2.2,Math.min(5,58/((rows.length+1)*1.75)))}
  else if(NXM==='g'||NXM==='c'){const f=NXM==='g'?isG:isC,it=v.find(i=>i.a>n&&f(i));H=NXM==='g'?'NEXT BRIEFING':'NEXT MEAL';
   if(it){N=hmz(it.a);T=dayl(it)+ab(it.name);X='in '+ago(it.a-n);LH=v.filter(i=>i.a>n&&i!==it&&f(i)).slice(0,4).map(i=>row(i,'','in '+ago(i.a-n))).join('')}else N='None coming up'}
  else if(NXM==='a'){const bm=$('#bm').textContent.trim(),ws=[...document.querySelectorAll('#wn .wl')].map(e=>e.textContent.trim()),cs=[...document.querySelectorAll('#chg [data-c]')].map(e=>e.textContent.trim());H='ALERTS';
@@ -1059,7 +1061,7 @@ function nxUpd(){const n=now(),v=all.filter(vis),S=v.filter(i=>i.src==='s'),tdn=
   if(nx){N=ab(nx.name);T=(nx.cat&&TH.ct?nx.cat+' \u00b7 ':'')+when(nx);X='in '+ago(nx.a-n)}else{N=all.length?'No upcoming sessions':'No schedule loaded'}
   const L=v.filter(i=>i.a>n&&i!==nx).slice(0,5).map(i=>'<div class="nxr"><b>'+esc(when(i).split(' ').slice(-1)[0].split('\u2013')[0])+'</b><span>'+esc(ab(i.name))+'<em>'+esc(tag(i))+'</em></span><i>'+esc((dtStr(i.a,false)!==tdn?dtStr(i.a,true).slice(0,3)+' \u00b7 ':'')+'in '+ago(i.a-n))+'</i></div>').join('');
   LH=L?'<div class="nxh" style="font-size:min(2.6vw,3.4vh)">COMING UP</div>'+L:''}
- const nx_=$('#nx');nx_.dataset.m=NXM;sv($('.nxh'),H);sv($('.nxn'),N);sv($('.nxt'),T);sv($('.nxs'),X);sh($('.nxl'),LH);sh($('.nxa'),AH);
+ {const k=$('#nxk');if(k._h!==NOWH){k._h=NOWH;k.innerHTML=NOWH}}const nx_=$('#nx');nx_.dataset.m=NXM;sv($('.nxh'),H);sv($('.nxn'),N);sv($('.nxt'),T);sv($('.nxs'),X);sh($('.nxl'),LH);sh($('.nxa'),AH);
  const pp=$('.nxp');pp.hidden=PG==null;if(PG!=null)pp.firstChild.style.width=(PG*100).toFixed(2)+'%';
  $('.nxl').style.setProperty('--nxrf',fs?'min('+fs.toFixed(2)+'vh,5.2vw)':'');
  const m=$('#nxm');if(!m._b){m._b=1;m.innerHTML=NXMODES.map(([k,l])=>'<button type="button" data-m="'+k+'">'+l+'</button>').join('')}[...m.children].forEach(b=>b.classList.toggle('on',b.dataset.m===NXM))}
