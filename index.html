@@ -95,6 +95,8 @@ textarea{width:100%;height:110px;padding:8px 10px}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .sw{display:flex;align-items:center;gap:10px;font-size:15px}
 .ims{color:#8be04e;font-size:13px;margin-top:6px}
+.tip{position:fixed;z-index:40;background:#1c1c1c;color:#fff;font:600 13px/1.25 Arial,Helvetica,sans-serif;padding:5px 9px;border-radius:8px;border:1px solid #f4f03a;box-shadow:0 2px 10px #000b;cursor:pointer;max-width:260px;-webkit-user-select:none;user-select:none}.tip[hidden]{display:none}
+#tipx{position:fixed;z-index:40;top:8px;left:172px;font:600 12px Arial,sans-serif;padding:4px 9px;border-radius:8px;background:#1c1c1c;color:#ddd;border:1px solid #555;cursor:pointer;min-height:0}
 .lcb{padding:6px 0;border-bottom:1px solid #2b2b2b}.lcp{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:6px 0 4px 26px;font-size:14px;color:var(--mut)}.lcp[data-off]{opacity:.45;pointer-events:none}.lcp .lsg{display:inline-flex;align-items:center;gap:5px}.lsw{width:30px;height:24px;border-radius:5px;border:2px solid #555;padding:0;cursor:pointer;min-height:0}.lsw.sel{border-color:#fff;box-shadow:0 0 0 2px #000 inset}.lsw.same{background:repeating-linear-gradient(45deg,#333 0 4px,#222 4px 8px)!important;font-size:11px;color:#ccc;width:auto;padding:0 6px}
 .lpk{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}.lpk[hidden]{display:none}.lpb{width:76px;height:42px;padding:2px;background:#000;border:2px solid var(--ln);border-radius:6px;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}.lpb.on{border-color:var(--ac)}.lpb img{max-width:100%;max-height:100%}.lpw{position:relative}.lpx{position:absolute;top:-7px;right:-7px;min-height:0;width:20px;height:20px;padding:0;border-radius:50%;font-size:13px;line-height:1}
 .lslot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 0;border-bottom:1px solid #2b2b2b}
@@ -269,6 +271,7 @@ html[data-ol="1"] .top{margin-bottom:calc(var(--olw,2px) + 4px)}html[data-ol="1"
    <p class="sub">The main countdown pulses gently as the next session approaches, a little faster in the final stage. Changing colour is optional.</p>
    <div class="row"><label class="tg"><input type="checkbox" data-alo="on"> Alert before the next session</label><label class="tg"><input type="checkbox" data-alo="fl"> Soft flash</label><label class="tg"><input type="checkbox" data-alo="cc"> Change colour</label></div>
    <div class="row"><label class="lab">Warn from <input type="number" data-alo="a" min="1" max="60" step="1" style="width:64px"> min</label><label class="lab">Urgent from <input type="number" data-alo="r" min="0.5" max="30" step="0.5" style="width:64px"> min</label><label class="lab">Warn colour <input type="color" data-alo="ca"></label><label class="lab">Urgent colour <input type="color" data-alo="cr"></label></div>
+   <div class="row"><button id="tipr" type="button">Show the first-time tips again</button></div>
    <p class="sub">Keyboard shortcuts: <b>F</b> toggles fullscreen, <b>S</b> opens or closes setup, <b>A</b> opens quick add (ignored while typing in a box).</p>
   </div>
   <div class="card"><h4>Theme Presets</h4>
@@ -640,6 +643,7 @@ $('#szs').onchange=e=>{const k=e.target.dataset.z,v=e.target.value/100;if(k)save
  $('#szs').addEventListener('click',e=>{const b=e.target.closest('[data-ckr]');if(b){saveTh(t=>{t.c[b.dataset.ckr]=''});rTh()}})}
 $('#dton').onchange=e=>saveTh(t=>{t.dt.on=e.target.checked});$('#dtw').onchange=e=>saveTh(t=>{t.dt.w=e.target.checked});
 document.addEventListener('click',e=>{const b=e.target.closest('.lsw[data-lk],[data-lsw]');if(!b)return;if(b.dataset.lsw){const k=b.dataset.lsw,src=lcSrc(eth(),k);saveTh(t=>{const n=Math.max(2,(LCC.get(src.length+':'+src.slice(-60))||[]).length),a=t.lc[k+'i'],c=t.lc[k+'t'];t.lc[k+'i']=c<0?(a+1)%n:c;t.lc[k+'t']=a});return}const k=b.dataset.lk,w=b.dataset.w,i=+b.dataset.i;saveTh(t=>{t.lc[k+w]=i})});
+$('#tipr').onclick=()=>{TIPD=new Set();TIPT={};tipSave();$('#pn').hidden=true;tipsUpd();st('Tips will show on the clock face')};
 $('#lcg').onchange=e=>saveTh(t=>{t.lc.g=e.target.checked});$('#lcc').onchange=e=>saveTh(t=>{t.lc.c=e.target.checked});
 $('#rz').onclick=()=>saveTh(t=>{t.z={...DZ}});
 $('#hzs').onchange=e=>{const v=e.target.value;saveTh(t=>{t.hz=v})};
@@ -838,6 +842,12 @@ $('#pn').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;c
 $('#cxa').onclick=()=>{document.querySelectorAll('#pn .tp.on .card').forEach(c=>cardSet(c,true));saveP()};
 $('#cxe').onclick=()=>{document.querySelectorAll('#pn .tp.on .card').forEach(c=>cardSet(c,false));saveP()};
 cardsInit();
+const TIPS=[['tm',['#now','#face'],'Double-click the time to import a schedule'],['lg',['#l1 img','#l2 img','#l3 img'],'Double-click a logo for logo settings'],['rn',['#run .rl'],'Tap a NOW line to hide it'],['wn',['#wn .wl'],'Tap a warning to hide it'],['up',['#up .upi'],'Tap an upcoming item to hide it'],['gb',['#g'],'Next briefing or travel for this screen'],['cb',['#c'],'Next meal for this screen'],['fb',['#op'],'SETUP (S) \u00b7 \u2795 ADD (A) \u00b7 fullscreen (F)']],TIPK='msrtips';
+let TIPD=new Set(),TIPT={};try{TIPD=new Set(JSON.parse(localStorage.getItem(TIPK))||[])}catch(e){}
+const tipSave=()=>{try{localStorage.setItem(TIPK,JSON.stringify([...TIPD]))}catch(e){}};
+{const box=document.createElement('div');box.id='tips';document.body.appendChild(box);const x=document.createElement('button');x.id='tipx';x.type='button';x.hidden=true;x.textContent='Hide all tips \u2715';x.onclick=()=>{TIPS.forEach(t=>TIPD.add(t[0]));tipSave();tipsUpd()};document.body.appendChild(x)}
+function tipsUpd(){const box=$('#tips');if(!box)return;const ok=$('#pn').hidden&&$('#qa').hidden&&!document.hidden;let any=false;for(const[id,sel,txt]of TIPS){let el=box.querySelector('[data-t="'+id+'"]');if(TIPD.has(id)){if(el)el.remove();continue}let tg=null;for(const q of sel){const e=document.querySelector(q);if(e){const r=e.getBoundingClientRect();if(r.width>6&&r.height>6&&r.bottom>0&&r.top<innerHeight){tg=e;break}}}if(!ok||!tg){if(el)el.hidden=true;continue}if(!el){el=document.createElement('div');el.className='tip';el.dataset.t=id;el.textContent=txt+'  \u2715';el.onclick=ev=>{ev.stopPropagation();TIPD.add(id);tipSave();tipsUpd()};box.appendChild(el)}el.hidden=false;any=true;const r=tg.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;let x=Math.min(Math.max(6,r.left+r.width/2-w/2),innerWidth-w-6),y=r.bottom+4;if(y+h>innerHeight-4||id==='gb'||id==='cb')y=Math.max(4,r.top-h-4);if(id==='fb'){x=6;y=r.bottom+4}el.style.left=x+'px';el.style.top=y+'px';TIPT[id]=(TIPT[id]||0)+1;if(TIPT[id]>45){TIPD.add(id);tipSave()}}$('#tipx').hidden=!any}
+setInterval(tipsUpd,1000);setTimeout(tipsUpd,1500);addEventListener('resize',tipsUpd);
 applyTh();clockLoop();timeSync(8);setInterval(()=>timeSync(3),300000);document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&(tick(),timeSync(3)));
 try{const wl=()=>navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});wl();document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&wl())}catch(e){}
 </script></body></html>
