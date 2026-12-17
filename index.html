@@ -64,7 +64,9 @@ body.idle .fab button{opacity:0;pointer-events:none;transition:opacity .5s}body.
 .card.shut>h4{margin-bottom:0}.card.shut>h4::after{transform:rotate(-90deg)}
 .card.shut>:not(h4){display:none!important}
 .card>h4:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:4px}
-.cx{display:flex;gap:8px;justify-content:flex-end;padding:6px 0 4px}.cx button{min-height:28px;padding:0 10px;font-size:13px;background:none;color:var(--mut)}
+.cx{display:flex;gap:8px;justify-content:flex-end;padding:6px 0 4px}
+.cx{align-items:center;justify-content:space-between}#jmp{display:flex;gap:6px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px 0}#jmp::-webkit-scrollbar{display:none}#jmp[hidden]{display:none}#jmp button{flex:0 0 auto;white-space:nowrap;border:1px solid var(--ln);border-radius:999px;min-height:28px}#jmp button.on{color:var(--ac,#f4f03a);border-color:var(--ac,#f4f03a)}.cx>button{flex:0 0 auto}
+.cx button{min-height:28px;padding:0 10px;font-size:13px;background:none;color:var(--mut)}
 
 summary{cursor:pointer;font-weight:700;font-size:16px;min-height:28px}
 .sub{color:var(--mut);font-size:13px;line-height:1.45;margin:0 0 10px}
@@ -240,7 +242,7 @@ html[data-ol="1"] .top{margin-bottom:calc(var(--olw,2px) + 4px)}html[data-ol="1"
  <div class="ph">
   <div class="ptt"><b>Clock setup</b><span id="st">Starting…</span><button id="cl">Close ✕</button></div>
   <div class="tabs" role="tablist"><button data-t="tm" class="on">Edit Times</button><button data-t="vw">Profiles</button><button data-t="lk">Display</button><button data-t="im">Import</button></div>
-  <div class="cx"><button id="cxa">Collapse all</button><button id="cxe">Expand all</button></div>
+  <div class="cx"><div id="jmp" hidden></div><button id="cxa">Collapse all</button><button id="cxe">Expand all</button></div>
  </div>
  <section class="tp on" id="t-tm">
   <div class="card">
@@ -297,13 +299,80 @@ html[data-ol="1"] .top{margin-bottom:calc(var(--olw,2px) + 4px)}html[data-ol="1"
    <label class="tg"><input type="checkbox" id="loc"> Keep time zone, logos, colours, fonts &amp; sizes on this device only</label>
    <p class="sub" style="margin-top:8px">Off: they sync to every open screen. On: only this device uses them.</p>
   </div>
-  <div class="card"><h4>Clock Time Zone</h4>
-   <p class="sub" id="tzst"></p>
-   <div class="ims" id="tzn"></div>
-   <div class="row"><label class="tg"><input type="checkbox" id="tzo"> Override: show a different time zone on this clock</label></div>
-   <div class="row" id="tzor"><select id="tzs"></select></div>
-   <div class="ims" id="syn"></div>
-   <p class="sub">The event&rsquo;s own time zone is set on the Import tab. Countdowns stay exact whichever zone this clock shows.</p>
+  <div class="card"><h4>Sizes &amp; Colours</h4>
+   <p class="sub">Pick a theme preset, or scale each part of the clock face with its slider and change its colour with the small box beside its name. The preview and the clock update live. 100% is the default size.</p>
+   <div class="row" style="margin-top:0"><label class="lab">Auto Scale <select id="fit"><option value="shrink">Shrink to fit (default)</option><option value="fill">Fit to screen (also enlarge)</option><option value="off">Off</option></select></label></div>
+   <p class="sub" id="fitn"></p>
+   <div class="pvh"></div>
+   <h5 class="sh" style="margin-top:12px;border-top:0;padding-top:0">Theme presets</h5>
+   <p class="sub">One tap switches the whole look: colours, fonts, outlines, text effects, alerts and background settings. It keeps your logos, picture, time zone, 12/24-hour setting and what is shown. Saved presets are shared with every screen.</p>
+   <div class="row"><select id="thp"></select><button id="thpa" type="button">Apply</button><button id="thpd" type="button">Delete</button><input id="thpn" maxlength="40" placeholder="Name for the current look" style="flex:1 1 180px"><button id="thps" type="button">Save current look</button></div>
+   <h5 class="sh" style="margin-top:14px;border-top:0;padding-top:0">Sizes and colours</h5>
+   <div class="row" id="oc0" style="margin-top:0"><label class="lab">Screen background <input type="color" class="cb" data-ck="bg"></label></div>
+   <div id="szs" class="cgrid"></div>
+   <div class="row" style="margin-top:14px"><b>Progress bar</b><span class="sub" style="margin:0 0 0 8px">Thin bar under the NOW line. The preview above shows it at 40%.</span></div>
+   <div class="row"><label class="tg"><input type="checkbox" data-pbo="on"> Show the progress bar</label><label class="tg"><input type="checkbox" data-pbo="r"> Rounded ends</label><label class="tg"><input type="checkbox" data-pbo="cs"> Same colour as the NOW line</label><label class="lab">Colour <input type="color" data-pbo="c"></label></div>
+   <div class="row"><label class="lab">Thickness <input type="range" data-pbo="h" min="0.2" max="4" step="0.1" style="width:130px"></label><label class="lab">Width <input type="range" data-pbo="w" min="10" max="100" step="5" style="width:130px"></label><label class="lab">Track brightness <input type="range" data-pbo="ta" min="0" max="60" step="1" style="width:110px"></label></div>
+   <div class="row" id="oc" style="margin-top:14px"><label class="lab">Message background <input type="color" class="cb" data-ck="bmb"></label></div>
+   <div class="row"><button id="rz">Reset sizes</button><button id="rc">Reset colours</button></div>
+  </div>
+  <div class="card"><h4>Fonts, Text Effects &amp; Outlines</h4>
+   <div class="fxw"><div class="fx" aria-hidden="true">
+    <div><small>Current time</small><em class="s-n">11:58:42</em></div>
+    <div><small>Main countdown</small><b class="s-y">01:03:24</b></div>
+    <div><small>Main label</small><span class="s-yl">Next: Qualifying 1</span></div>
+    <div><small>Current session</small><span class="s-r">NOW: Practice 2 &ndash; ends in 12:30</span></div>
+    <div><small>Briefings</small><b class="s-g">14:30</b></div>
+    <div><small>Meals</small><b class="s-c">18:00</b></div>
+    <div><small>Warnings</small><span class="s-w">&#9888; Pit lane closing</span></div>
+    <div><small>Schedule changes</small><span class="s-cg">CHANGE &middot; Race 2 now 15:10</span></div>
+    <div><small>Upcoming line</small><span class="s-u">14:25 Race 2 &middot; 15:10 Race 3</span></div>
+   </div></div>
+   <h5 class="sh" style="margin-top:4px;border-top:0;padding-top:0">Fonts</h5>
+   <p class="sub">Numbers covers the clock and countdowns. Text covers the labels and the upcoming line. Web fonts load from Google Fonts and need internet the first time they are used.</p>
+   <div class="row"><label class="lab">Numbers <select id="fnn"></select></label><input id="fnc" placeholder="Installed font name" hidden></div>
+   <div class="row"><label class="lab">Text <select id="fnt"></select></label><input id="ftc" placeholder="Installed font name" hidden></div>
+   <div class="row"><label class="lab">Current time <select id="fnk"></select></label><input id="fkc" placeholder="Installed font name" hidden></div>
+   
+   <div id="txcard">
+   <h5 class="sh">Text Effects</h5>
+   <p class="sub">Choose which parts of the clock get an outline and shadow. Sizes scale with the screen.</p>
+   <p class="sub" style="margin-bottom:4px">Apply to:</p><div class="row" id="txf" style="flex-wrap:wrap;margin-top:0"></div>
+   <div class="row"><label class="tg"><input type="checkbox" id="txo"> Text outline</label><label class="lab">Thickness <input type="range" id="txw" min="1" max="10" step="1" style="width:120px"> <output id="txwv"></output></label><input type="color" id="txc" title="Text outline colour"></div>
+   <div class="row"><label class="tg"><input type="checkbox" id="txs"> Drop shadow</label><label class="lab">Direction <select id="txr"><option value="br">Down right</option><option value="b">Down</option><option value="bl">Down left</option><option value="c">Glow (no offset)</option></select></label><input type="color" id="txsc" title="Shadow colour"></div>
+   <div class="row"><label class="lab">Distance <input type="range" id="txsd" min="0" max="10" step="1" style="width:110px"> <output id="txsdv"></output></label><label class="lab">Blur <input type="range" id="txsb" min="0" max="10" step="1" style="width:110px"> <output id="txsbv"></output></label><label class="lab">Opacity <input type="range" id="txsa" min="0" max="100" step="5" style="width:110px"> <output id="txsav"></output></label></div>
+   </div>
+   <h5 class="sh">Outlines</h5>
+   <p class="sub">Draw a box around each part of the clock face, in the same colour as its text or one custom colour for all. Fills are always a darker shade of the outline colour so text stays readable.</p>
+   <div class="row"><label class="tg"><input type="checkbox" id="olon"> Outline features</label><select id="olm"><option value="text">Same colour as each feature’s text</option><option value="custom">One custom colour for all</option></select><input type="color" id="olc" title="Outline colour"><label class="lab">Thickness <input type="range" id="olw" min="1" max="8" step="1" style="width:120px"> <output id="olwv"></output></label></div>
+   <div class="row"><label class="lab">Line style <select id="ols"><option value="solid">Solid</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option><option value="double">Double (min 3 px)</option></select></label><label class="lab">Fill <select id="ofs"><option value="none">None</option><option value="solid">Solid</option><option value="gradient">Fade (top to bottom)</option><option value="stripes">Diagonal stripes</option><option value="dots">Dots</option></select></label><label class="lab">Fill strength <input type="range" id="ofd" min="8" max="45" step="1" style="width:120px"> <output id="ofdv"></output></label></div>
+   <div class="row" id="olf" style="flex-wrap:wrap"></div>
+  </div>
+  <div class="card"><h4>Logos &amp; Background Image</h4>
+   <p class="sub">Import up to three images: top left, top right and bottom centre. PNG, JPG, SVG or WebP; transparent PNGs work best. Each is shrunk to fit before it is saved.</p>
+   <div class="pvh"></div>
+   <div class="row"><label class="tg"><input type="checkbox" id="lgon"> Show logos</label><label class="tg">Top logos <select id="lgsm"><option value="diff">Different images</option><option value="tl">Same image – use top left</option><option value="tr">Same image – use top right</option></select></label></div>
+   <div class="row"><label class="lab">Top logo position <select id="lps"><option value="def">Default: top left and top right corners</option><option value="left">Both on the left side</option><option value="right">Both on the right side</option><option value="mid">Both at middle height, left and right edges</option><option value="bot">Directly above the briefing and meal clocks</option></select></label></div>
+   <div class="row"><label class="tg"><input type="checkbox" id="lbs"> Swap the bottom logo and the upcoming events line</label></div>
+   <div id="lgs">
+    <div class="lslot"><span class="lsn" id="lsn-tl">Top left</span><label class="tg"><input type="checkbox" data-lo="tl"> Show</label><span class="lth" id="th-tl"></span><input type="file" accept="image/*" data-lf="tl"><button data-lr="tl">Remove</button><div class="lpk" id="pk-tl" hidden></div></div>
+    <div class="lslot"><span class="lsn" id="lsn-tr">Top right</span><label class="tg"><input type="checkbox" data-lo="tr"> Show</label><span class="lth" id="th-tr"></span><input type="file" accept="image/*" data-lf="tr"><button data-lr="tr">Remove</button><div class="lpk" id="pk-tr" hidden></div></div>
+    <div class="lslot"><span class="lsn">Bottom centre</span><label class="tg"><input type="checkbox" data-lo="bc"> Show</label><span class="lth" id="th-bc"></span><input type="file" accept="image/*" data-lf="bc"><button data-lr="bc">Remove</button><div class="lpk" id="pk-bc" hidden></div></div>
+    <div class="lslot"><span class="lsn">Image library</span><label class="tg">Add images <input type="file" accept="image/*" multiple id="lgadd"></label><span class="sub" style="flex-basis:100%;margin:0">Every image you upload is kept here. Tap one under a position above to use it there.</span><div class="lpk" id="lgl"></div></div>
+   </div>
+   <h5 class="sh">Colours from the logos</h5>
+   <div class="lcb"><label class="tg"><input type="checkbox" id="lcg"> Briefings take their colours from the top-left logo</label><div class="lcp" id="lpg"></div></div>
+   <div class="lcb"><label class="tg"><input type="checkbox" id="lcc"> Meals take their colours from the top-right logo</label><div class="lcp" id="lpc"></div></div>
+   <p class="sub" id="lcn" style="margin-top:0">The time gets the logo&rsquo;s main colour and the text under it the next one. Pick a different colour for either from the swatches, or press Swap if they came out the wrong way round. Colours are adjusted if needed so they stay readable on your background. While this is on, those colour boxes in Sizes &amp; Colours are locked.</p>
+   <div class="row"><button id="lgd">Remove all logos</button></div>
+   <h5 class="sh">Background Image</h5>
+   <p class="sub">Show a picture behind the clock instead of the plain background colour. Lower the opacity to let the colour show through.</p>
+   <div class="lpk" id="pk-bg" hidden></div>
+   <div class="row"><span class="lth" id="bgt">None</span><input type="file" accept="image/*" id="bgf"><button id="bgr">Remove</button></div>
+   <div class="row"><label class="lab"><input type="checkbox" id="bgon"> Show background image</label></div>
+   <div class="row"><label class="lab">Opacity <input type="range" id="bgo" min="0" max="100" step="0.5" style="width:150px"> <input type="number" id="bgn" min="0" max="100" step="0.1" style="width:72px"> %</label><label class="lab">Fit <select id="bgm"><option value="cover">Fill screen (crop edges)</option><option value="contain">Show whole image</option><option value="fill">Stretch to screen</option></select></label></div>
+   <div class="row"><label class="lab">Size <input type="range" id="bgs" min="20" max="400" step="5" style="width:130px"> <output id="bgsv"></output></label><label class="lab">Left / right <input type="range" id="bgx" min="-100" max="100" step="1" style="width:110px"></label><label class="lab">Up / down <input type="range" id="bgy" min="-100" max="100" step="1" style="width:110px"></label><button id="bgz" type="button">Reset position</button></div>
+   <div class="row"><div id="bgp" title="Drag to move the image"><div id="bgpi"></div><i class="t1">12:34</i><i class="t2">8:15</i><i class="t3">Next briefing &middot; Next meal</i></div><span class="sub" style="margin:0 0 0 8px">Preview of the screen. Drag the image to move it.</span></div>
   </div>
   <div class="card"><h4>Time Display</h4>
    <p class="sub">Show the current time as digits, as a clock with hands, or both side by side. Resize the clock face on the sizes sliders below.</p>
@@ -353,6 +422,14 @@ html[data-ol="1"] .top{margin-bottom:calc(var(--olw,2px) + 4px)}html[data-ol="1"
    <div class="row"><label class="lab"><input type="checkbox" id="who"> Outline the solid hands</label><input type="color" id="whoc"><label class="lab"><input type="checkbox" id="wsc"> Own colour for the seconds hand</label><input type="color" id="wsk"></div>
    <div class="row"><label class="lab"><input type="checkbox" id="fcg"> Next session hands (in the main countdown colour)</label><label class="lab">Strength <input type="range" id="gho" min="10" max="100" step="5" style="width:120px"> <output id="ghov"></output></label><label class="lab">Style <select id="ghs"><option value="hollow">Hollow outline</option><option value="solid">Solid</option><option value="dashed">Dashed outline</option><option value="dotted">Dotted outline</option></select></label><label class="lab"><input type="checkbox" id="wgl"> Label with the session name and time</label></div>
   </div>
+  <div class="card"><h4>Clock Time Zone</h4>
+   <p class="sub" id="tzst"></p>
+   <div class="ims" id="tzn"></div>
+   <div class="row"><label class="tg"><input type="checkbox" id="tzo"> Override: show a different time zone on this clock</label></div>
+   <div class="row" id="tzor"><select id="tzs"></select></div>
+   <div class="ims" id="syn"></div>
+   <p class="sub">The event&rsquo;s own time zone is set on the Import tab. Countdowns stay exact whichever zone this clock shows.</p>
+  </div>
   <div class="card"><h4>Alerts &amp; Shortcuts</h4>
    <div class="row" style="margin-top:0"><label class="tg"><input type="checkbox" id="cgon"> Show a banner on every screen when a session time changes</label><label class="lab">Keep it up for <select id="cgd"><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="600">10 minutes</option></select></label></div>
    <div class="row"><label class="tg"><input type="checkbox" id="ahon"> Hide the Setup and Fullscreen buttons when the mouse is still</label></div>
@@ -363,81 +440,6 @@ html[data-ol="1"] .top{margin-bottom:calc(var(--olw,2px) + 4px)}html[data-ol="1"
    <div class="row"><label class="lab">Warn from <input type="number" data-alo="a" min="1" max="60" step="1" style="width:64px"> min</label><label class="lab">Urgent from <input type="number" data-alo="r" min="0.5" max="30" step="0.5" style="width:64px"> min</label><label class="lab">Warn colour <input type="color" data-alo="ca"></label><label class="lab">Urgent colour <input type="color" data-alo="cr"></label></div>
    <div class="row"><button id="tipr" type="button">Show the first-time tips again</button></div>
    <p class="sub">Keyboard shortcuts: <b>F</b> toggles fullscreen, <b>S</b> opens or closes setup, <b>A</b> opens quick add, <b>W</b> shows the full-size watch with the digital time (W or Esc to return; clicking the clock or the watch does the same). Ignored while typing in a box.</p>
-  </div>
-  <div class="card"><h4>Theme Presets</h4>
-   <p class="sub">Switch the whole look in one tap. A preset changes colours, fonts, outlines, text effects, alerts and the background settings. It keeps your logos, background picture, time zone, 12/24-hour setting and what is shown. Saved presets are shared with every screen.</p>
-   <div class="row"><select id="thp"></select><button id="thpa" type="button">Apply</button><button id="thpd" type="button">Delete</button></div>
-   <div class="row"><input id="thpn" maxlength="40" placeholder="Name for the current look" style="flex:1 1 200px"><button id="thps" type="button">Save current look as preset</button></div>
-  </div>
-  <div class="card"><h4>Sizes &amp; Colours</h4>
-   <p class="sub">Scale each part of the clock face with its slider, and change its colour with the small box beside its name. The preview and the clock update live. 100% is the default size.</p>
-   <div class="row" style="margin-top:0"><label class="lab">Auto Scale <select id="fit"><option value="shrink">Shrink to fit (default)</option><option value="fill">Fit to screen (also enlarge)</option><option value="off">Off</option></select></label></div>
-   <p class="sub" id="fitn"></p>
-   <div class="pvh"></div>
-   <div class="row" id="oc0" style="margin-top:0"><label class="lab">Screen background <input type="color" class="cb" data-ck="bg"></label></div>
-   <div id="szs" class="cgrid"></div>
-   <div class="row" style="margin-top:14px"><b>Progress bar</b><span class="sub" style="margin:0 0 0 8px">Thin bar under the NOW line. The preview above shows it at 40%.</span></div>
-   <div class="row"><label class="tg"><input type="checkbox" data-pbo="on"> Show the progress bar</label><label class="tg"><input type="checkbox" data-pbo="r"> Rounded ends</label><label class="tg"><input type="checkbox" data-pbo="cs"> Same colour as the NOW line</label><label class="lab">Colour <input type="color" data-pbo="c"></label></div>
-   <div class="row"><label class="lab">Thickness <input type="range" data-pbo="h" min="0.2" max="4" step="0.1" style="width:130px"></label><label class="lab">Width <input type="range" data-pbo="w" min="10" max="100" step="5" style="width:130px"></label><label class="lab">Track brightness <input type="range" data-pbo="ta" min="0" max="60" step="1" style="width:110px"></label></div>
-   <div class="row" id="oc" style="margin-top:14px"><label class="lab">Message background <input type="color" class="cb" data-ck="bmb"></label></div>
-   <div class="row"><button id="rz">Reset sizes</button><button id="rc">Reset colours</button></div>
-  </div>
-  <div class="card"><h4>Fonts, Text Effects &amp; Outlines</h4>
-   <div class="fxw"><div class="fx" aria-hidden="true">
-    <div><small>Current time</small><em class="s-n">11:58:42</em></div>
-    <div><small>Main countdown</small><b class="s-y">01:03:24</b></div>
-    <div><small>Main label</small><span class="s-yl">Next: Qualifying 1</span></div>
-    <div><small>Current session</small><span class="s-r">NOW: Practice 2 &ndash; ends in 12:30</span></div>
-    <div><small>Briefings</small><b class="s-g">14:30</b></div>
-    <div><small>Meals</small><b class="s-c">18:00</b></div>
-    <div><small>Warnings</small><span class="s-w">&#9888; Pit lane closing</span></div>
-    <div><small>Schedule changes</small><span class="s-cg">CHANGE &middot; Race 2 now 15:10</span></div>
-    <div><small>Upcoming line</small><span class="s-u">14:25 Race 2 &middot; 15:10 Race 3</span></div>
-   </div></div>
-   <h5 class="sh" style="margin-top:4px;border-top:0;padding-top:0">Fonts</h5>
-   <p class="sub">Numbers covers the clock and countdowns. Text covers the labels and the upcoming line. Web fonts load from Google Fonts and need internet the first time they are used.</p>
-   <div class="row"><label class="lab">Numbers <select id="fnn"></select></label><input id="fnc" placeholder="Installed font name" hidden></div>
-   <div class="row"><label class="lab">Text <select id="fnt"></select></label><input id="ftc" placeholder="Installed font name" hidden></div>
-   <div class="row"><label class="lab">Current time <select id="fnk"></select></label><input id="fkc" placeholder="Installed font name" hidden></div>
-   
-   <div id="txcard">
-   <h5 class="sh">Text Effects</h5>
-   <p class="sub">Choose which parts of the clock get an outline and shadow. Sizes scale with the screen.</p>
-   <p class="sub" style="margin-bottom:4px">Apply to:</p><div class="row" id="txf" style="flex-wrap:wrap;margin-top:0"></div>
-   <div class="row"><label class="tg"><input type="checkbox" id="txo"> Text outline</label><label class="lab">Thickness <input type="range" id="txw" min="1" max="10" step="1" style="width:120px"> <output id="txwv"></output></label><input type="color" id="txc" title="Text outline colour"></div>
-   <div class="row"><label class="tg"><input type="checkbox" id="txs"> Drop shadow</label><label class="lab">Direction <select id="txr"><option value="br">Down right</option><option value="b">Down</option><option value="bl">Down left</option><option value="c">Glow (no offset)</option></select></label><input type="color" id="txsc" title="Shadow colour"></div>
-   <div class="row"><label class="lab">Distance <input type="range" id="txsd" min="0" max="10" step="1" style="width:110px"> <output id="txsdv"></output></label><label class="lab">Blur <input type="range" id="txsb" min="0" max="10" step="1" style="width:110px"> <output id="txsbv"></output></label><label class="lab">Opacity <input type="range" id="txsa" min="0" max="100" step="5" style="width:110px"> <output id="txsav"></output></label></div>
-   </div>
-   <h5 class="sh">Outlines</h5>
-   <p class="sub">Draw a box around each part of the clock face, in the same colour as its text or one custom colour for all. Fills are always a darker shade of the outline colour so text stays readable.</p>
-   <div class="row"><label class="tg"><input type="checkbox" id="olon"> Outline features</label><select id="olm"><option value="text">Same colour as each feature’s text</option><option value="custom">One custom colour for all</option></select><input type="color" id="olc" title="Outline colour"><label class="lab">Thickness <input type="range" id="olw" min="1" max="8" step="1" style="width:120px"> <output id="olwv"></output></label></div>
-   <div class="row"><label class="lab">Line style <select id="ols"><option value="solid">Solid</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option><option value="double">Double (min 3 px)</option></select></label><label class="lab">Fill <select id="ofs"><option value="none">None</option><option value="solid">Solid</option><option value="gradient">Fade (top to bottom)</option><option value="stripes">Diagonal stripes</option><option value="dots">Dots</option></select></label><label class="lab">Fill strength <input type="range" id="ofd" min="8" max="45" step="1" style="width:120px"> <output id="ofdv"></output></label></div>
-   <div class="row" id="olf" style="flex-wrap:wrap"></div>
-  </div>
-  <div class="card"><h4>Logos &amp; Background Image</h4>
-   <p class="sub">Import up to three images: top left, top right and bottom centre. PNG, JPG, SVG or WebP; transparent PNGs work best. Each is shrunk to fit before it is saved.</p>
-   <div class="row"><label class="tg"><input type="checkbox" id="lgon"> Show logos</label><label class="tg">Top logos <select id="lgsm"><option value="diff">Different images</option><option value="tl">Same image – use top left</option><option value="tr">Same image – use top right</option></select></label></div>
-   <div class="row"><label class="lab">Top logo position <select id="lps"><option value="def">Default: top left and top right corners</option><option value="left">Both on the left side</option><option value="right">Both on the right side</option><option value="mid">Both at middle height, left and right edges</option><option value="bot">Directly above the briefing and meal clocks</option></select></label></div>
-   <div class="row"><label class="tg"><input type="checkbox" id="lbs"> Swap the bottom logo and the upcoming events line</label></div>
-   <div id="lgs">
-    <div class="lslot"><span class="lsn" id="lsn-tl">Top left</span><label class="tg"><input type="checkbox" data-lo="tl"> Show</label><span class="lth" id="th-tl"></span><input type="file" accept="image/*" data-lf="tl"><button data-lr="tl">Remove</button><div class="lpk" id="pk-tl" hidden></div></div>
-    <div class="lslot"><span class="lsn" id="lsn-tr">Top right</span><label class="tg"><input type="checkbox" data-lo="tr"> Show</label><span class="lth" id="th-tr"></span><input type="file" accept="image/*" data-lf="tr"><button data-lr="tr">Remove</button><div class="lpk" id="pk-tr" hidden></div></div>
-    <div class="lslot"><span class="lsn">Bottom centre</span><label class="tg"><input type="checkbox" data-lo="bc"> Show</label><span class="lth" id="th-bc"></span><input type="file" accept="image/*" data-lf="bc"><button data-lr="bc">Remove</button><div class="lpk" id="pk-bc" hidden></div></div>
-    <div class="lslot"><span class="lsn">Image library</span><label class="tg">Add images <input type="file" accept="image/*" multiple id="lgadd"></label><span class="sub" style="flex-basis:100%;margin:0">Every image you upload is kept here. Tap one under a position above to use it there.</span><div class="lpk" id="lgl"></div></div>
-   </div>
-   <h5 class="sh">Colours from the logos</h5>
-   <div class="lcb"><label class="tg"><input type="checkbox" id="lcg"> Briefings take their colours from the top-left logo</label><div class="lcp" id="lpg"></div></div>
-   <div class="lcb"><label class="tg"><input type="checkbox" id="lcc"> Meals take their colours from the top-right logo</label><div class="lcp" id="lpc"></div></div>
-   <p class="sub" id="lcn" style="margin-top:0">The time gets the logo&rsquo;s main colour and the text under it the next one. Pick a different colour for either from the swatches, or press Swap if they came out the wrong way round. Colours are adjusted if needed so they stay readable on your background. While this is on, those colour boxes in Sizes &amp; Colours are locked.</p>
-   <div class="row"><button id="lgd">Remove all logos</button></div>
-   <h5 class="sh">Background Image</h5>
-   <p class="sub">Show a picture behind the clock instead of the plain background colour. Lower the opacity to let the colour show through.</p>
-   <div class="lpk" id="pk-bg" hidden></div>
-   <div class="row"><span class="lth" id="bgt">None</span><input type="file" accept="image/*" id="bgf"><button id="bgr">Remove</button></div>
-   <div class="row"><label class="lab"><input type="checkbox" id="bgon"> Show background image</label></div>
-   <div class="row"><label class="lab">Opacity <input type="range" id="bgo" min="0" max="100" step="0.5" style="width:150px"> <input type="number" id="bgn" min="0" max="100" step="0.1" style="width:72px"> %</label><label class="lab">Fit <select id="bgm"><option value="cover">Fill screen (crop edges)</option><option value="contain">Show whole image</option><option value="fill">Stretch to screen</option></select></label></div>
-   <div class="row"><label class="lab">Size <input type="range" id="bgs" min="20" max="400" step="5" style="width:130px"> <output id="bgsv"></output></label><label class="lab">Left / right <input type="range" id="bgx" min="-100" max="100" step="1" style="width:110px"></label><label class="lab">Up / down <input type="range" id="bgy" min="-100" max="100" step="1" style="width:110px"></label><button id="bgz" type="button">Reset position</button></div>
-   <div class="row"><div id="bgp" title="Drag to move the image"><div id="bgpi"></div><i class="t1">12:34</i><i class="t2">8:15</i><i class="t3">Next briefing &middot; Next meal</i></div><span class="sub" style="margin:0 0 0 8px">Preview of the screen. Drag the image to move it.</span></div>
   </div>
  </section>
  <section class="tp" id="t-im">
@@ -1117,6 +1119,14 @@ $('#pn').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;c
 $('#cxa').onclick=()=>{document.querySelectorAll('#pn .tp.on .card').forEach(c=>cardSet(c,true));saveP()};
 $('#cxe').onclick=()=>{document.querySelectorAll('#pn .tp.on .card').forEach(c=>cardSet(c,false));saveP()};
 cardsInit();
+const JLB={'Who Sees These Changes':'Who sees','Clock Time Zone':'Time zone','Time Display':'Time','Analogue Watch':'Watch','Alerts & Shortcuts':'Alerts','Sizes & Colours':'Sizes & colours','Fonts, Text Effects & Outlines':'Fonts & effects','Logos & Background Image':'Logos','Broadcast Message':'Broadcast','Schedule Times':'Schedule','Add an Item to This Day':'Add item','Shift Times (delays)':'Shift','Recent Changes':'Changes','Rehearse Mode':'Rehearse'};
+const jcards=()=>[...document.querySelectorAll('#pn .tp.on .card')].filter(c=>c.querySelector(':scope>h4'));
+function jmpBuild(){const j=$('#jmp');if(!j)return;const cs=jcards();j.hidden=cs.length<3;j.innerHTML=cs.map((c,i)=>{const t=c.querySelector(':scope>h4').textContent.trim();return '<button type="button" data-j="'+i+'" class="'+(c.classList.contains('shut')?'':'on')+'" title="Open '+esc(t)+'">'+esc(JLB[t]||t.slice(0,18))+'</button>'}).join('')}
+function jmpSync(){const j=$('#jmp');if(!j)return;const cs=jcards();[...j.children].forEach((b,i)=>b.classList.toggle('on',!!cs[i]&&!cs[i].classList.contains('shut')))}
+$('#jmp').onclick=e=>{const b=e.target.closest('button[data-j]');if(!b)return;const cs=jcards(),k=+b.dataset.j;cs.forEach((c,i)=>cardSet(c,i!==k));saveP();jmpSync();const pn=$('#pn'),c=cs[k];pn.scrollTo({top:Math.max(0,pn.scrollTop+c.getBoundingClientRect().top-document.querySelector('.ph').offsetHeight-6),behavior:'smooth'})};
+$('#pn').addEventListener('click',e=>{if(!e.target.closest('#jmp'))setTimeout(jmpSync,0)});
+{const _st=showTab;showTab=function(t){_st(t);jmpBuild()}}
+jmpBuild();
 const TIPS=[['tm',['#y'],'Double-click the countdown to import a schedule'],['tx',['#now'],'Double-click the time for its settings'],['wt',['#face'],'Double-click the watch for its settings'],['lg',['#l1 img','#l2 img','#l3 img'],'Double-click a logo for logo settings'],['rn',['#run .rl'],'Tap a NOW line to hide it'],['wn',['#wn .wl'],'Tap a warning to hide it'],['up',['#up .upi'],'Tap an upcoming item to hide it'],['fb',['#op'],'SETUP (S) \u00b7 \u2795 ADD (A) \u00b7 fullscreen (F)']],TIPK='msrtips';
 let TIPD=new Set(),TIPT={};try{TIPD=new Set(JSON.parse(localStorage.getItem(TIPK))||[])}catch(e){}
 const tipSave=()=>{try{localStorage.setItem(TIPK,JSON.stringify([...TIPD]))}catch(e){}};
