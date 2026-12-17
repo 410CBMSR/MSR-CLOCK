@@ -194,6 +194,7 @@ html[data-lp=mid] .lw>.lgw{position:fixed;top:50%;transform:translateY(-50%);fle
 .dg.fp i{position:absolute;left:0;right:0;top:0;bottom:0;font-style:normal;background:var(--fcb,#1a1a1c);border-radius:.1em;-webkit-backface-visibility:hidden;backface-visibility:hidden}.dg.fp i::before{content:attr(data-d)}
 .dg.fp i.ob,.dg.fp i.fb{clip-path:inset(50% 0 0 0);z-index:1}.dg.fp i.ft{clip-path:inset(0 0 50% 0);z-index:3;animation:fpt .2s ease-in forwards}.dg.fp i.fb{z-index:2;transform:rotateX(90deg);animation:fpb .2s .2s ease-out forwards}
 @keyframes fpt{to{transform:rotateX(-90deg)}}@keyframes fpb{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}@media (prefers-reduced-motion:reduce){.dg.fp i{display:none}}
+#qa .qmt{display:flex;gap:6px}#qa .qmt button{flex:1;font-weight:700}#qa .qmt button.on{background:#f4f03a;color:#000;border-color:#f4f03a}#qa .qpn{display:grid;gap:10px}#qa .qpn[hidden]{display:none}#qa .qbp{display:flex;flex-wrap:wrap;gap:6px}#qa .qbp button{font-size:14px;padding:6px 10px}#qa .qbr{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
 #qk{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.65)}#qk[hidden]{display:none}#qk .qc{background:#1b1b1b;color:#fff;border:1px solid #444;border-radius:12px;padding:18px;width:min(92vw,480px);font-family:Arial,sans-serif;display:grid;gap:10px}#qk input,#qk button{font:inherit;font-size:16px;padding:8px 10px;border-radius:6px;border:1px solid #555;background:#111;color:#fff}#qk button:disabled{opacity:.4}#qk label{display:grid;gap:4px;font-size:13px;color:#bbb}.qkr{display:flex;gap:8px;flex-wrap:wrap}.qkr button{flex:1 1 80px}
 #nx{position:fixed;inset:0;z-index:25;display:flex;background:#050505;font-family:var(--fn);color:var(--fg);cursor:pointer;padding:3vh 4vw;overflow:auto}#nx[hidden]{display:none}.nxc{width:min(96vw,1100px);margin:auto;text-align:center;display:grid;gap:1.2vh}
 .nxh{font-size:min(3vw,4vh);letter-spacing:.2em;color:#9aa;font-weight:700}.nxn{font-size:min(6vw,10vh);font-weight:700;line-height:1.05;color:var(--y)}.nxt{font-size:min(4.4vw,7vh);font-weight:700}.nxs{font-size:min(3.2vw,4.6vh);color:var(--y);font-weight:700}
@@ -221,11 +222,22 @@ html[data-ol="1"] .top{margin-bottom:calc(var(--olw,2px) + 4px)}html[data-ol="1"
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="faceSym" viewBox="-100 -100 200 200"><circle r="96" fill="none" stroke="currentColor" stroke-width="4"/><path d="M9.0 -85.5L9.6 -91.5M17.9 -84.1L19.1 -90.0M26.6 -81.8L28.4 -87.5M35.0 -78.6L37.4 -84.0M50.5 -69.6L54.1 -74.4M57.5 -63.9L61.6 -68.4M63.9 -57.5L68.4 -61.6M69.6 -50.5L74.4 -54.1M78.6 -35.0L84.0 -37.4M81.8 -26.6L87.5 -28.4M84.1 -17.9L90.0 -19.1M85.5 -9.0L91.5 -9.6M85.5 9.0L91.5 9.6M84.1 17.9L90.0 19.1M81.8 26.6L87.5 28.4M78.6 35.0L84.0 37.4M69.6 50.5L74.4 54.1M63.9 57.5L68.4 61.6M57.5 63.9L61.6 68.4M50.5 69.6L54.1 74.4M35.0 78.6L37.4 84.0M26.6 81.8L28.4 87.5M17.9 84.1L19.1 90.0M9.0 85.5L9.6 91.5M-9.0 85.5L-9.6 91.5M-17.9 84.1L-19.1 90.0M-26.6 81.8L-28.4 87.5M-35.0 78.6L-37.4 84.0M-50.5 69.6L-54.1 74.4M-57.5 63.9L-61.6 68.4M-63.9 57.5L-68.4 61.6M-69.6 50.5L-74.4 54.1M-78.6 35.0L-84.0 37.4M-81.8 26.6L-87.5 28.4M-84.1 17.9L-90.0 19.1M-85.5 9.0L-91.5 9.6M-85.5 -9.0L-91.5 -9.6M-84.1 -17.9L-90.0 -19.1M-81.8 -26.6L-87.5 -28.4M-78.6 -35.0L-84.0 -37.4M-69.6 -50.5L-74.4 -54.1M-63.9 -57.5L-68.4 -61.6M-57.5 -63.9L-61.6 -68.4M-50.5 -69.6L-54.1 -74.4M-35.0 -78.6L-37.4 -84.0M-26.6 -81.8L-28.4 -87.5M-17.9 -84.1L-19.1 -90.0M-9.0 -85.5L-9.6 -91.5" stroke="currentColor" stroke-width="2" fill="none" opacity=".7"/><path d="M0.0 -78.0L0.0 -92.0M39.0 -67.5L46.0 -79.7M67.5 -39.0L79.7 -46.0M78.0 -0.0L92.0 -0.0M67.5 39.0L79.7 46.0M39.0 67.5L46.0 79.7M0.0 78.0L0.0 92.0M-39.0 67.5L-46.0 79.7M-67.5 39.0L-79.7 46.0M-78.0 0.0L-92.0 0.0M-67.5 -39.0L-79.7 -46.0M-39.0 -67.5L-46.0 -79.7" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/></symbol></svg>
 
 <div id="qa" hidden><div class="qc"><b style="font-size:18px">Quick add</b>
+ <div class="qmt"><button type="button" id="qm1" class="on">Add an item</button><button type="button" id="qm2">Broadcast message</button></div>
+ <div class="qpn" id="qpa">
  <input id="qan" placeholder="Name (e.g. Pitstop practice)" maxlength="60">
  <div style="display:flex;gap:8px;flex-wrap:wrap"><label>Start <input id="qat" type="time"></label><label>End (optional) <input id="qae" type="time"></label><label>Type <select id="qak"><option value="s">Session</option><option value="brief">Briefing</option><option value="travel">Travel</option><option value="meal">Meal</option></select></label></div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label style="flex:1;min-width:160px">Warning (optional) <input id="qaw" placeholder="e.g. Pitlane closing" maxlength="60" style="width:100%"></label><label>When <select id="qawk"><option value="b">Before it starts</option><option value="a">After it ends</option></select></label><label>Mins <input id="qawm" type="number" min="0" max="240" step="1" value="15" style="width:64px"></label></div>
  <label style="display:flex;gap:8px;align-items:center;font-size:15px"><input type="checkbox" id="qaal"> Alert all screens now (broadcast message)</label>
  <div id="qz" style="color:#9aa;font-size:13px"></div>
+ </div>
+ <div class="qpn" id="qpb" hidden>
+  <input id="qbt" maxlength="90" placeholder="Message for all screens">
+  <div id="qbh" style="color:#9aa;font-size:13px"></div>
+  <div class="qbp" id="qbp"></div>
+  <div class="qbr"><label>Show for (min, 0 = until cleared) <input id="qbd" type="number" min="0" max="1440" step="1" value="5" inputmode="numeric" style="width:90px"></label><label style="flex:1;min-width:140px">Style <select id="qbs"><option value="">Normal</option><option value="u">Urgent (red, flashing)</option><option value="c">Caution (amber)</option><option value="g">Good news (green)</option></select></label></div>
+  <div class="qbr"><button type="button" id="qbsend" style="background:#f4f03a;color:#000;border-color:#f4f03a;font-weight:700">Send to all screens</button><button type="button" id="qbx">Clear message</button><button type="button" id="qbv">Save as quick button</button></div>
+  <div id="qbn" style="color:#9aa;font-size:13px"></div>
+ </div>
  <div id="qam" style="color:#ff9f1c;min-height:1.2em;font-size:14px"></div>
  <div style="display:flex;gap:8px;justify-content:flex-end"><button id="qac" type="button">Cancel</button><button id="qaa" type="button" style="background:#f4f03a;color:#000;border-color:#f4f03a;font-weight:700">Add</button></div></div></div>
 <div id="qk" hidden><div class="qc"><b id="qkt" style="font-size:18px"></b><div id="qks" style="color:#9aa;font-size:14px"></div>
@@ -237,7 +249,7 @@ html[data-ol="1"] .top{margin-bottom:calc(var(--olw,2px) + 4px)}html[data-ol="1"
 <div id="nx" hidden><div id="nxk"></div><div id="nxm"></div><div class="nxc"><div class="nxh"></div><div class="nxn"></div><div class="nxt"></div><div class="nxs"></div><div class="nxp" hidden><i></i></div><div class="nxl"></div><div class="nxa"></div><div class="nxf">Tap anywhere to close</div></div></div>
 <div id="wv" hidden><div id="wvs"></div><div id="wvr"><div id="wvt"></div><div id="wvd"></div><div id="wvh" hidden><div id="wvx"></div></div><div id="wvb" hidden></div><div id="wvg" hidden><div id="wvy"></div></div></div></div>
 <div class="fab" style="left:6px"><button id="op" title="Setup (S)">SETUP</button></div>
-<div class="fab" style="left:84px"><button id="qab" title="Quick add an item (A)">＋ ADD</button></div>
+<div class="fab" style="left:84px"><button id="qab" title="Quick add an item or send a broadcast message (A / B)">＋ ADD</button></div>
 <div class="fab" style="right:6px"><button id="fs" title="Fullscreen (F)">⛶</button></div>
 <div id="bgi"></div>
 <div id="clk">
@@ -454,7 +466,7 @@ html[data-ol="1"] .top{margin-bottom:calc(var(--olw,2px) + 4px)}html[data-ol="1"
    <div class="row"><label class="tg"><input type="checkbox" data-alo="on"> Alert before the next session</label><label class="tg"><input type="checkbox" data-alo="fl"> Soft flash</label><label class="tg"><input type="checkbox" data-alo="cc"> Change colour</label></div>
    <div class="row"><label class="lab">Warn from <input type="number" data-alo="a" min="1" max="60" step="1" style="width:64px"> min</label><label class="lab">Urgent from <input type="number" data-alo="r" min="0.5" max="30" step="0.5" style="width:64px"> min</label><label class="lab">Warn colour <input type="color" data-alo="ca"></label><label class="lab">Urgent colour <input type="color" data-alo="cr"></label></div>
    <div class="row"><button id="tipr" type="button">Show the first-time tips again</button></div>
-   <p class="sub">Keyboard shortcuts: <b>F</b> toggles fullscreen, <b>S</b> opens or closes setup, <b>A</b> opens quick add, <b>W</b> shows the full-size watch with the digital time (W or Esc to return; clicking the clock or the watch does the same). Ignored while typing in a box.</p>
+   <p class="sub">Keyboard shortcuts: <b>F</b> toggles fullscreen, <b>S</b> opens or closes setup, <b>A</b> opens quick add, <b>B</b> opens quick add on the broadcast message tab, <b>W</b> shows the full-size watch with the digital time (W or Esc to return; clicking the clock or the watch does the same). Ignored while typing in a box.</p>
   </div>
  </section>
  <section class="tp" id="t-im">
@@ -847,7 +859,7 @@ function chgDetect(prev,cur){if(!CHGB){CHGB=1;return}if(!TH||!TH.cgx.on)return;c
   for(const d in g){const a=g[d].sort((p,q)=>p.i.a-q.i.a);if(a.length>=3)L.push(a.length+' items now '+(d>0?'later':'earlier')+' by '+fm(+d)+', from '+hmz(a[0].i.a));else for(const x of a)L.push(ab(x.i.name)+' moved '+(x.d>0?'+':'−')+fm(x.d)+' → '+hmz(x.i.a))}
   for(const x of mv)if(!x.d)L.push(ab(x.i.name)+' now ends '+hmz(x.i.b));for(const i of ad)L.push('New: '+ab(i.name)+' '+hmz(i.a));for(const o of rm)L.push('Removed: '+ab(o.name))}
  const t0=realNow()+TH.cgx.d*1000;CHG=[...L.map(t=>({id:++CHN,t,x:t0})),...CHG].slice(0,4)}
-function bmNote(){const e=$('#bmn');if(!e)return;const live=MSG&&MSG.t&&(!MSG.u||realNow()<MSG.u);e.textContent=live?'Showing on all screens: “'+MSG.t+'”'+(MSG.u?' until '+hmz(MSG.u):' until cleared'):'No message is showing.'}
+function bmNote(){const live=MSG&&MSG.t&&(!MSG.u||realNow()<MSG.u),x=live?'Showing on all screens: “'+MSG.t+'”'+(MSG.u?' until '+hmz(MSG.u):' until cleared'):'No message is showing.';for(const q of['#bmn','#qbn']){const e=$(q);if(e)e.textContent=x}}
 let IDT=0;function idleWake(){document.body.classList.remove('idle');clearTimeout(IDT);if(TH&&TH.ah&&$('#pn').hidden)IDT=setTimeout(()=>document.body.classList.add('idle'),3000)}
 function fit(im){const w=im.naturalWidth||300,h=im.naturalHeight||100;for(const M of[500,320,200,120]){const k=Math.min(1,M/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,w*k|0);c.height=Math.max(1,h*k|0);c.getContext('2d').drawImage(im,0,0,c.width,c.height);for(const ty of['image/png','image/webp']){const d=c.toDataURL(ty,.85);if(d.length<200000&&d.startsWith('data:image/'))return d}}return''}
 $('#szs').oninput=e=>{const k=e.target.dataset.z;if(!k)return;document.documentElement.style.setProperty('--z'+k,e.target.value/100*AF);fitSoon();e.target.parentNode.querySelector('output').textContent=e.target.value+'%'};
@@ -953,7 +965,7 @@ $('#olf').onchange=e=>{const k=e.target.dataset.of,v=e.target.checked;if(k)saveT
 $('#evzc').onchange=e=>{const v=e.target.checked?'clock':'event';saveTh(t=>{t.sz=v})};
 $('#chg').onclick=()=>nxOpen('a');
 $('#bm').onclick=()=>{if(MSG)BMD=MSG.id;BMH=null;tick()};
-const bmSend=t0=>{const t=String(t0==null?$('#bmt').value:t0).trim().slice(0,90);if(!t)return;const d=Math.min(1440,Math.max(0,Math.round(+$('#bmd').value||0))),o={t,u:d?realNow()+d*60000:0,id:String(Date.now()),...($('#bmst').value?{x:$('#bmst').value}:{})};MSG=o;BMD='';BMH=null;tick();bmNote();$('#bmt').value='';if(db)db.doc('cfg/msg').set(o).catch(()=>st('Could not send the message'))};
+const bmSend=(t0,d0,x0)=>{const t=String(t0==null?$('#bmt').value:t0).trim().slice(0,90);if(!t)return;const dv=d0==null?$('#bmd').value:d0,xv=x0==null?$('#bmst').value:x0,d=Math.min(1440,Math.max(0,Math.round(+dv||0))),o={t,u:d?realNow()+d*60000:0,id:String(Date.now()),...(xv?{x:xv}:{})};MSG=o;BMD='';BMH=null;tick();bmNote();$('#bmt').value='';if(db)db.doc('cfg/msg').set(o).catch(()=>st('Could not send the message'))};
 $('#bms').onclick=()=>bmSend();
 $('#bmt').onkeydown=e=>{if(e.key==='Enter')$('#bms').click()};
 $('#bmx').onclick=()=>{MSG=null;BMH=null;tick();bmNote();if(db)db.doc('cfg/msg').delete().catch(()=>{})};
@@ -968,7 +980,7 @@ $('#cgon').onchange=e=>{const v=e.target.checked;saveTh(t=>{t.cgx.on=v})};
 $('#cgd').onchange=e=>{const v=+e.target.value;saveTh(t=>{t.cgx.d=v})};
 $('#ahon').onchange=e=>{const v=e.target.checked;saveTh(t=>{t.ah=v})};
 ['mousemove','pointerdown','touchstart','keydown','wheel'].forEach(ev=>addEventListener(ev,idleWake,{passive:true}));
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target,g=t&&t.tagName;if(g==='INPUT'||g==='TEXTAREA'||g==='SELECT'||(t&&t.isContentEditable))return;const k=e.key.toLowerCase();if(k==='f'){e.preventDefault();$('#fs').click()}else if(k==='s'){e.preventDefault();$('#pn').hidden?$('#op').click():$('#cl').click()}else if(k==='a'&&$('#pn').hidden&&$('#qa').hidden){e.preventDefault();qaOpen()}else if(k==='w'&&$('#pn').hidden&&$('#qa').hidden){e.preventDefault();wvSet(!WV)}else if(k==='d'&&WV){e.preventDefault();wvSet(false);wvSet(true,WVM==='full'?'min':'full')}else if(e.key==='Escape'&&WV)wvSet(false)});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target,g=t&&t.tagName;if(g==='INPUT'||g==='TEXTAREA'||g==='SELECT'||(t&&t.isContentEditable))return;const k=e.key.toLowerCase();if(k==='f'){e.preventDefault();$('#fs').click()}else if(k==='s'){e.preventDefault();$('#pn').hidden?$('#op').click():$('#cl').click()}else if(k==='a'&&$('#pn').hidden&&$('#qa').hidden){e.preventDefault();qaOpen()}else if(k==='b'&&$('#pn').hidden&&$('#qa').hidden){e.preventDefault();qaOpen('b')}else if(k==='w'&&$('#pn').hidden&&$('#qa').hidden){e.preventDefault();wvSet(!WV)}else if(k==='d'&&WV){e.preventDefault();wvSet(false);wvSet(true,WVM==='full'?'min':'full')}else if(e.key==='Escape'&&WV)wvSet(false)});
 $('#ezs').onchange=e=>{const v=e.target.value;saveTh(t=>{if(v){t.ez=v;t.ezm=true}else t.ezm=false})};$('#tzo').onchange=e=>saveTh(t=>{t.tz=e.target.checked?(t.tz==='event'?DT:t.tz):'event'});
 $('#nbo').onchange=e=>{const v=e.target.checked;saveTh(t=>{t.nb=v})};
 $('#hcs').onchange=e=>{const v=e.target.value;saveTh(t=>{t.h=v})};
@@ -1023,7 +1035,7 @@ $('#shg').onclick=()=>{const dl=Math.round(+$('#shm').value||0),f=$('#shf').valu
  if(bad){st('Some items would pass midnight \u2013 nothing was changed');return}if(!n){st('Nothing starts at or after that time');return}for(const id in ch){docs[id]=ch[id];save(id)}st('Shifted '+n+' item'+(n>1?'s':'')+' by '+(dl>0?'+':'')+dl+' min')};
 function qaClose(){$('#qa').hidden=true;$('#qam').textContent=''}
 const wallC=ms=>{const p={};for(const x of mkFm(TH&&ctz(TH)&&ctz(TH)!=='device'?ctz(TH):'').formatToParts(ms))p[x.type]=+x.value;return p},clkMs=(y,mo,d,h,mi)=>{const w=Date.UTC(y,mo-1,d,h,mi);let g=w;for(let k=0;k<4;k++){const p=wallC(g);g+=w-Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)}return g};
-function qaOpen(){if(!$('#pn').hidden)return;const p=wallC(now()+3e5);$('#qat').value=pad(p.hour)+':'+pad(p.minute);$('#qae').value='';$('#qan').value='';$('#qaw').value='';$('#qawk').value='b';$('#qawm').value=15;$('#qaal').checked=false;$('#qam').textContent='';QAOK=0;$('#qz').textContent='Times are as shown on this clock'+(TH&&ctz(TH)&&ctz(TH)!=='device'?' ('+ctz(TH).replace(/_/g,' ')+')':'')+'.';$('#qa').hidden=false;$('#qan').focus()}
+function qaOpen(m){if(!$('#pn').hidden)return;const p=wallC(now()+3e5);$('#qat').value=pad(p.hour)+':'+pad(p.minute);$('#qae').value='';$('#qan').value='';$('#qaw').value='';$('#qawk').value='b';$('#qawm').value=15;$('#qaal').checked=false;$('#qam').textContent='';QAOK=0;$('#qz').textContent='Times are as shown on this clock'+(TH&&ctz(TH)&&ctz(TH)!=='device'?' ('+ctz(TH).replace(/_/g,' ')+')':'')+'.';$('#qa').hidden=false;qaMode(m==='b'?'b':'a')}
 let QAOK=0;
 function qaAdd(){const n=$('#qan').value.trim(),t=$('#qat').value,e=$('#qae').value,k=$('#qak').value;if(!n||!t){$('#qam').textContent='Enter a name and a start time';return}
  const pc=wallC(now()),sm=clkMs(pc.year,pc.month,pc.day,+t.slice(0,2),+t.slice(3,5)),dm=e&&m(e)>m(t)?(m(e)-m(t))*6e4:0,pe=wall(sm),td=pe.year+'-'+pad(pe.month)+'-'+pad(pe.day),ts0=pad(pe.hour)+':'+pad(pe.minute),en=dm?(q=>pad(q.hour)+':'+pad(q.minute))(wall(sm+dm)):'';
@@ -1085,8 +1097,18 @@ $('#nxm').addEventListener('click',e=>{const b=e.target.closest('button[data-m]'
 function onTap(sel,one,two){let t=0,T=0;$(sel).addEventListener('click',()=>{const n=Date.now();clearTimeout(T);if(n-t<420){t=0;two()}else{t=n;T=setTimeout(one,440)}})}
 {let T=0;for(const q of['#y','#yl']){$(q).addEventListener('click',()=>{clearTimeout(T);T=setTimeout(nxOpen,350)});if(q==='#y')$(q).addEventListener('dblclick',()=>clearTimeout(T))}}
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#qk').hidden)qkClose();if(!$('#nx').hidden)nxClose()}});
-$('#qab').onclick=qaOpen;$('#qac').onclick=qaClose;$('#qaa').onclick=qaAdd;$('#qa').onclick=e=>{if(e.target.id==='qa')qaClose()};
-addEventListener('keydown',e=>{if($('#qa').hidden)return;if(e.key==='Escape')qaClose();else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();qaAdd()}});
+$('#qab').onclick=()=>qaOpen();$('#qac').onclick=qaClose;
+let QAM='a';
+function qaMode(m){QAM=m;$('#qpa').hidden=m!=='a';$('#qpb').hidden=m!=='b';$('#qm1').classList.toggle('on',m==='a');$('#qm2').classList.toggle('on',m==='b');$('#qaa').hidden=m!=='a';$('#qac').textContent=m==='b'?'Close':'Cancel';$('#qam').textContent='';if(m==='b'){qbBuild();$('#qbd').value=$('#bmd').value||5;$('#qbs').value=$('#bmst').value||'';bmNote();$('#qbt').focus()}else $('#qan').focus()}
+function qbBuild(){const L=[...document.querySelectorAll('#bmp [data-bp]')].map(b=>b.dataset.bp).concat(PRE.filter(t=>!document.querySelector('#bmp [data-bp="'+CSS.escape(t)+'"]')));$('#qbp').innerHTML=L.map(t=>'<button type="button" data-qp="'+esc(t)+'">'+esc(t)+'</button>').join('');$('#qbh').textContent=bmImm()?'Tap a message below to send it straight away.':'Tap a message below to fill it in, then press Send.'}
+function qbSend(t){const v=String(t==null?$('#qbt').value:t).trim();if(!v){$('#qam').textContent='Type a message first';return}$('#bmd').value=$('#qbd').value;$('#bmst').value=$('#qbs').value;bmSend(v,$('#qbd').value,$('#qbs').value);$('#qbt').value='';$('#qam').textContent='';st('Message sent to all screens')}
+$('#qm1').onclick=()=>qaMode('a');$('#qm2').onclick=()=>qaMode('b');
+$('#qbp').onclick=e=>{const b=e.target.closest('[data-qp]');if(!b)return;if(bmImm())qbSend(b.dataset.qp);else{$('#qbt').value=b.dataset.qp;$('#qbt').focus()}};
+$('#qbsend').onclick=()=>qbSend();
+$('#qbx').onclick=()=>{$('#bmx').click();$('#qam').textContent=''};
+$('#qbv').onclick=()=>{const t=$('#qbt').value.trim().slice(0,90);if(!t){$('#qam').textContent='Type a message first';return}if(PRE.includes(t)||document.querySelector('#bmp [data-bp="'+CSS.escape(t)+'"]')){$('#qam').textContent='That is already a quick button';return}if(PRE.length>=12){$('#qam').textContent='Quick button list is full (12)';return}PRE.push(t);savePre();qbBuild();st('Saved as a quick button')};
+$('#qaa').onclick=qaAdd;$('#qa').onclick=e=>{if(e.target.id==='qa')qaClose()};
+addEventListener('keydown',e=>{if($('#qa').hidden)return;if(e.key==='Escape')qaClose();else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();QAM==='b'?qbSend():qaAdd()}});
 function rRh(){const e=$('#rhd');if(!e||document.activeElement===e)return;const ds=[...new Set(all.map(i=>i.date))].sort(),h=ds.map(d=>`<option value="${d}">${esc(dlab(d))}</option>`).join('');if(e._h!==h){const v=e.value;e._h=h;e.innerHTML=h;if(v&&ds.includes(v))e.value=v}}
 function rhSet(r){REH=r;try{if(r)sessionStorage.setItem('msrreh',JSON.stringify(r));else sessionStorage.removeItem('msrreh')}catch(e){}rebuild();tick();rPn()}
 $('#rhs').onclick=()=>{const d=$('#rhd').value,t=$('#rht').value;if(!d||!t){st('Choose a day and time first');return}rhSet({base:ts(d,t),start:Date.now(),k:+$('#rhk').value||1});st('Rehearsal started \u2013 tap the red banner to stop')};
