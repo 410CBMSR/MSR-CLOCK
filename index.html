@@ -308,7 +308,7 @@ html[data-ol="1"] .top{margin-bottom:calc(var(--olw,2px) + 4px)}html[data-ol="1"
    <p class="sub">Double-click the watch on the clock to open this. The preview is live. The watch shows on the clock when Time Display is set to Analogue or Both.</p>
    <div class="wpw"><svg id="wvp" class="wvf" viewBox="-100 -100 200 200" aria-label="Watch preview"></svg></div>
    <h5 class="sh">Watch looks</h5>
-   <div class="row" style="margin-top:0"><select id="wps"></select><button id="wpa" type="button">Apply</button><button id="wpd" type="button">Delete</button></div>
+   <div class="row" style="margin-top:0"><select id="wps"></select><button id="wla" type="button">Apply</button><button id="wpd" type="button">Delete</button></div>
    <div class="row"><input id="wpn" maxlength="40" placeholder="Name for the current watch look" style="flex:1 1 200px"><button id="wpsv" type="button">Save current look</button></div>
    <p class="sub">A look covers the face, numbers, ring, hands and next-session options. It keeps your logos and the full-size view setting. Saved looks are shared with every screen.</p>
    <h5 class="sh">Numbers</h5>
@@ -949,7 +949,7 @@ const WPB=[
  {id:'w-min',n:'Minimal (marks only, baton hands)',wa:{hs:{s:'baton'}},fc:{n:false,t:false,g:true}}];
 function wpRender(){const e=$('#wps');if(!e)return;const v=e.value,o=p=>`<option value="${esc(p.id)}">${esc(p.n)}</option>`;e.innerHTML='<optgroup label="Built-in">'+WPB.map(o).join('')+'</optgroup>'+(WPS.length?'<optgroup label="Saved">'+WPS.map(o).join('')+'</optgroup>':'');if(v&&[...e.options].some(x=>x.value===v))e.value=v;$('#wpd').disabled=!e.value.startsWith('u-')}
 $('#wps').onchange=wpRender;
-$('#wpa').onclick=()=>{const p=[...WPB,...WPS].find(x=>x.id===$('#wps').value);if(!p)return;saveTh(t=>{const keep={lg:t.wa.lg,ls:t.wa.ls,wv:t.wa.wv},m=mergeDeep(ethOf({}).wa,p.wa||{});t.wa={...m,...keep};if(p.fc)Object.assign(t.fc,p.fc)});st('Applied \u201c'+p.n+'\u201d')};
+$('#wla').onclick=()=>{const p=[...WPB,...WPS].find(x=>x.id===$('#wps').value);if(!p)return;saveTh(t=>{const keep={lg:t.wa.lg,ls:t.wa.ls,wv:t.wa.wv},m=mergeDeep(ethOf({}).wa,p.wa||{});t.wa={...m,...keep};if(p.fc)Object.assign(t.fc,p.fc)});st('Applied \u201c'+p.n+'\u201d')};
 $('#wpsv').onclick=()=>{const n=$('#wpn').value.trim();if(!n){st('Type a name for the watch look first');return}if(WPS.length>=12){st('Up to 12 saved looks \u2013 delete one first');return}const t=eth(),wa=JSON.parse(JSON.stringify(t.wa));delete wa.lg;delete wa.ls;delete wa.wv;const id='u-'+Date.now();WPS=[...WPS,{id,n,wa,fc:{n:t.fc.n,t:t.fc.t,g:t.fc.g}}];if(db)db.doc('cfg/wpresets').set({l:WPS}).catch(()=>st('Could not save the look'));$('#wpn').value='';wpRender();$('#wps').value=id;wpRender();st('Saved watch look \u201c'+n+'\u201d')};
 $('#wpd').onclick=()=>{const id=$('#wps').value;if(!id.startsWith('u-'))return;WPS=WPS.filter(x=>x.id!==id);if(db)db.doc('cfg/wpresets').set({l:WPS}).catch(()=>st('Could not delete'));wpRender()};
 WPRDY=1;wpRender();
