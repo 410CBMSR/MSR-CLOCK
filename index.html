@@ -17,7 +17,7 @@ html[data-an=digital] #face{display:none}html[data-an=analog] #now{display:none}
 .mf{width:calc(9cqw*var(--zk));height:calc(9cqw*var(--zk));color:var(--fg);flex:0 0 auto}
 html[data-an=digital] .mf{display:none}html[data-an=analog] .mn{display:none}
 
-#dt{display:none;font-family:var(--fc,var(--fn));font-weight:700;font-size:calc(min(9vw,22vh)*var(--zd)*.3);line-height:1.1;color:var(--fg);text-align:center;white-space:nowrap}html[data-dt="1"] #dt{display:block}.nwr{display:flex;flex-direction:column;align-items:center}
+#dt{display:none;font-family:var(--fc,var(--fn));font-weight:700;font-size:calc(min(9vw,22vh)*var(--zd)*.3);line-height:1.1;color:var(--fg);text-align:center;white-space:nowrap}html[data-dt="1"] #dt{display:block}#dt.dts{cursor:pointer;-webkit-user-select:none;user-select:none}#dt.dts:hover{opacity:.8}.nwr{display:flex;flex-direction:column;align-items:center}
 .mnw{display:flex;flex-direction:column;align-items:center}.mdt{display:none;font-family:var(--fc,var(--fn));font-weight:700;font-size:calc(2.2cqw*var(--zd));line-height:1.1;color:var(--fg);white-space:nowrap}html[data-dt="1"] .mdt{display:block}html[data-an=analog] .mnw .mn{display:none}
 #now .dg{width:calc(var(--dwc,var(--dw,.6))*1em)}#now{font-family:var(--fc,var(--fn));font-weight:700;font-size:calc(min(9vw,22vh)*var(--zn));line-height:1.05}
 .mid{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
@@ -493,7 +493,9 @@ const hmm=ms=>{const m=Math.max(0,Math.ceil(ms/60000));return pad(m/60|0)+':'+pa
 const cdz=ms=>{const[h,mi,se]=hms(ms).split(':');return h==='00'&&TH.hz!=='show'?(+mi)+':'+se:(+h)+':'+mi+':'+se};
 const hms=ms=>{let s=Math.max(0,Math.floor(ms/1000));return pad(s/3600|0)+':'+pad(s/60%60|0)+':'+pad(s%60)};
 let DTF2=null,DTK='';function dtStr(ms,w){const z=TH&&ctz(TH)!=='device'?ctz(TH):'',k=z||'dev';if(DTK!==k){DTK=k;try{DTF2=new Intl.DateTimeFormat('en-GB',{...(z?{timeZone:z}:{}),weekday:'short',day:'2-digit',month:'2-digit',year:'2-digit'})}catch(e){DTF2=new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'2-digit',month:'2-digit',year:'2-digit'})}}const q={};for(const x of DTF2.formatToParts(ms))q[x.type]=x.value;return (w?q.weekday+' - ':'')+q.day+'/'+q.month+'/'+q.year}
-function dtUpd(n){if(!TH||!TH.dt.on)return;const t=dtStr(n,TH.dt.w),e=$('#dt');if(e.textContent!==t)e.textContent=t}
+let DTREAL=false;const simOn=()=>!!REH||!!SHK;
+function dtUpd(n){if(!TH||!TH.dt.on)return;const sim=simOn();if(!sim)DTREAL=false;const ms=sim&&DTREAL?realNow():(REH?n:n-SHK*7*864e5),t=dtStr(ms,TH.dt.w)+(sim?(DTREAL?' \u00b7 real':' \u00b7 sim'):''),e=$('#dt');if(e.textContent!==t)e.textContent=t;e.classList.toggle('dts',sim);e.title=sim?(DTREAL?'Showing today\u2019s real date \u2013 tap for the simulated date':'Showing the simulated date \u2013 tap for today\u2019s real date'):''}
+$('#dt').addEventListener('click',()=>{if(!simOn())return;DTREAL=!DTREAL;dtUpd(now())});
 function tick(){const n=now(),p=wall(n);dtUpd(n);if(wantK(n)!==SHK)rebuild();{const ns=DTS?DTS.format(n):pad(p.hour)+':'+pad(p.minute)+':'+pad(p.second),nh=dgs(ns,TH&&TH.h==='12');if(nh!==NOWH){NOWH=nh;$('#now').innerHTML=nh}}if(!$('#pn').hidden)$('#tzn').textContent='Clock shows '+$('#now').textContent;
  if(document.documentElement.dataset.an!=='digital'){const q=DTA.format(n).replace(/[^\d:]/g,'').split(':').map(Number);if(q.length===3){$('#hrH').setAttribute('transform','rotate('+(q[0]%12+q[1]/60)*30+')');$('#hrM').setAttribute('transform','rotate('+(q[1]+q[2]/60)*6+')');$('#hrS').setAttribute('transform','rotate('+q[2]*6+')')}}
  const v=all.filter(vis),S=v.filter(i=>i.src==='s'),many=new Set(S.flatMap(i=>i.cat.split(' & '))).size>1,lab=i=>(many&&i.cat&&TH.ct?i.cat+' – ':'')+ab(i.name);
