@@ -199,7 +199,7 @@ html[data-lp=mid] .lw>.lgw{position:fixed;top:50%;transform:translateY(-50%);fle
 
 #pit{position:fixed;inset:0;z-index:26;background:#050505;color:#fff;font-family:var(--fn,Arial,sans-serif);display:flex;flex-direction:column;--u:min(1vw,1.15vh);-webkit-user-select:none;user-select:none}#pit[hidden]{display:none}
 #pit .pith{display:flex;align-items:center;gap:calc(var(--u)*1.3);padding:calc(var(--u)*.9) calc(var(--u)*2);flex:0 0 auto;flex-wrap:wrap}
-#pit .pith b{font-size:calc(var(--u)*3);letter-spacing:.16em;color:var(--y);margin-right:auto}#pit .pith span{font-size:calc(var(--u)*1.7);color:#889}
+#pit .pith b{cursor:pointer;user-select:none;-webkit-user-select:none;font-size:calc(var(--u)*3);letter-spacing:.16em;color:var(--y);margin-right:auto}#pit .pith span{font-size:calc(var(--u)*1.7);color:#889}
 #pit button{font:700 calc(var(--u)*2) var(--ft,Arial,sans-serif);color:#ddd;background:#141414;border:1px solid #555;border-radius:99px;padding:.35em .95em;cursor:pointer;min-height:0;line-height:1.1}#pit button.on{background:var(--y);color:#000;border-color:var(--y)}
 #pit .pitg{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(var(--u)*1.4);padding:0 calc(var(--u)*2) calc(var(--u)*2);overflow:auto;align-content:start}
 @media (max-aspect-ratio:1/1){#pit{--u:1.12vw}#pit .pitg{grid-template-columns:minmax(0,1fr)}}
@@ -1391,6 +1391,9 @@ function pitClearAll(){pitRoot(Q=>{for(const k of['a','b'])Object.assign(Q[k],pi
 function pitSnap(d){const n=pitNorm(d);if(!PIT||n.t>PIT.t){PIT=n;pitNames();const a=document.activeElement;if(!(a&&a.tagName==='INPUT'&&$('#pit').contains(a)))pitRender()}}
 function pitOpen(){PITDE=null;if(!$('#pn').hidden||!$('#qa').hidden||!$('#qk').hidden||!$('#nx').hidden||WV)return;PITNE=PITLE=null;$('#pit').hidden=false;pitRender();document.body.classList.remove('idle')}
 function pitClose(){PITNE=PITLE=null;$('#pit').hidden=true;tipsUpd()}
+
+function pitSettings(){pitClose();$('#op').click();showTab('lk');const c=$('#pbcard');setTimeout(()=>{cardSet(c,false);saveP();jmpSync();const pn=$('#pn');pn.scrollTo({top:Math.max(0,pn.scrollTop+c.getBoundingClientRect().top-document.querySelector('.ph').offsetHeight-6),behavior:'smooth'})},120)}
+{let LT=0;const h=$('#pit .pith b');h.title='Double-click for the pit board settings';h.onclick=()=>{const n=Date.now();if(n-LT<450){LT=0;pitSettings()}else LT=n}}
 $('#pbb').onclick=pitOpen;$('#pitx').onclick=pitClose;
 $('#pids').onclick=()=>pitRoot(Q=>{Q.ds=Q.ds?0:1});
 {let T=0;$('#pitc').onclick=()=>{const b=$('#pitc');if(b._a){clearTimeout(T);b._a=0;b.textContent='Clear both';pitClearAll()}else{b._a=1;b.textContent='Tap again to clear';T=setTimeout(()=>{b._a=0;b.textContent='Clear both'},3000)}}}
