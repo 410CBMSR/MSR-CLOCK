@@ -27,7 +27,7 @@ html[data-an=digital] .mf{display:none}html[data-an=analog] .mn{display:none}
 #wn{color:var(--wn);font-weight:700;text-align:center;font-size:calc(min(3vw,4.8vh)*var(--zw));margin-top:1.2vh;cursor:pointer;width:fit-content;max-width:100%;line-height:1.25}#wn .wl{display:block}#wn .wt{font-weight:600;opacity:.85;font-size:.7em}
 #run{color:var(--r);opacity:.9;font-size:calc(min(2.8vw,4.5vh)*var(--zr));margin-top:1.5vh;text-align:center;min-height:1.2em}#run .rl{display:block;cursor:pointer;width:fit-content;margin:0 auto}
 #run .rl.big{line-height:1}#run .rl.big .rn{display:block;font-size:calc(min(3.6vw,6vh)*var(--zr));font-weight:700}#run .rl.big .rt{display:block;font-weight:700;font-family:var(--fn);font-size:calc(min(12vw,21vh)*var(--zr));line-height:1}
-html[data-nb="1"] #run{order:-1;opacity:1;margin-top:0;flex:none;min-height:0}html[data-nb="1"] #y{font-size:calc(min(17vw,31vh)*var(--zy)*.5)}
+html[data-nb="1"] #run{order:-1;opacity:1;margin-top:0;flex:none;min-height:0}html[data-nb="1"] #pb{order:-1}html[data-nb="1"] #run{margin-bottom:3vh}html[data-nb="1"] #run:has(+#pb:not([hidden])){margin-bottom:0}html[data-nb="1"] #pb:not([hidden]){margin-bottom:3vh}html[data-nb="1"] #y{font-size:calc(min(17vw,31vh)*var(--zy)*.5)}
 
 #up .upi{cursor:pointer}#up .sp{margin:0 .5em}#up{text-align:center;opacity:.55;font-size:calc(min(1.9vw,2.8vh)*var(--zu));padding:0 1vw 1.2vh;max-height:calc(12vh*var(--zu));overflow:hidden;line-height:1.4}
 .dg{display:inline-block;width:calc(var(--dw,.6)*1em);text-align:center}
