@@ -540,6 +540,8 @@ html[data-ol="1"] .top{margin-bottom:calc(var(--olw,2px) + 4px)}html[data-ol="1"
    <div class="row" style="margin-top:0"><label class="tg"><input type="checkbox" id="pbon"> Show the PIT BOARD button on the main screen (key: P)</label></div>
    <div class="row"><label class="tg"><input type="checkbox" id="pbau"> Switch to the pit board automatically while a race session is running</label></div>
    <div class="row"><label class="lab">Session names containing <input id="pbk" maxlength="80" placeholder="race, enduro" style="width:190px"></label><label class="lab">Open it <input id="pbm" type="number" min="0" max="30" step="1" style="width:56px"> min before the start</label></div>
+   <div class="row"><label class="tg"><input type="checkbox" id="pbnt"> Send a notification on this device when a race session is about to start</label><button id="pbnb" type="button">Allow notifications &amp; send a test</button></div>
+   <p class="sub" id="pbns" style="margin-top:0"></p>
    <p class="sub">Uses the event schedule: a session whose name contains one of those words (briefings, meetings and parades are ignored). It closes when the session ends. If you close it yourself it stays closed for that session.</p>
    <div class="row"><label class="lab">Car 1 name <input id="pbn1" maxlength="14" placeholder="CAR 1" style="width:130px"></label><label class="lab">Car 2 name <input id="pbn2" maxlength="14" placeholder="CAR 2" style="width:130px"></label></div>
    <div class="row"><label class="lab">Car 1 drivers <input id="pbd1a" maxlength="20" placeholder="Driver 1" style="width:115px"> <input id="pbd1b" maxlength="20" placeholder="Driver 2" style="width:115px"></label><label class="lab">Car 2 drivers <input id="pbd2a" maxlength="20" placeholder="Driver 1" style="width:115px"> <input id="pbd2b" maxlength="20" placeholder="Driver 2" style="width:115px"></label></div>
@@ -1426,7 +1428,7 @@ function pitRender(){const root=$('#pit');if(root.hidden||!TH)return;const Q=pit
  const strip=dsOn?(Q.ds?'<div class="pds on" data-a="dsx"><span class="pdt">\u26a0 DOUBLE STACK</span><button type="button" class="pdsw" data-a="swap">Swap order</button></div>':'<div class="pds" data-a="dsx"><span>DOUBLE STACK</span></div>'):'',
  g=root.querySelector('.pitg'),cl='pitg '+(show.length===1?'one':'n'+show.length)+(dsOn?' ds':''),h=cl+'|'+strip+show.map(k=>pitCarH(Q[k],k,PITK.indexOf(k),Q,F,dsOn&&!!Q.ds)).join('');
  if(g._h!==h){g._h=h;g.className=cl;g.innerHTML=h.slice(cl.length+1);const f=g.querySelector('[data-focus]');if(f){f.focus();if(f.select)f.select()}pitFit()}}
-function pitUi(){const t=eth();document.querySelectorAll('[data-pbf]').forEach(x=>{x.checked=!!t.pbf[x.dataset.pbf]});$('#pbx').checked=!!t.pbx;$('#pbe').checked=!!t.pbe;$('#pbt').checked=t.pbt!==false;pitNames();pitKUi();pitCUi()}
+function pitUi(){const t=eth();document.querySelectorAll('[data-pbf]').forEach(x=>{x.checked=!!t.pbf[x.dataset.pbf]});$('#pbx').checked=!!t.pbx;$('#pbe').checked=!!t.pbe;$('#pbnt').checked=!!P.nt;pitNtUi();$('#pbt').checked=t.pbt!==false;pitNames();pitKUi();pitCUi()}
 function pitNames(){const Q=pit();for(const[q,k,f]of[['#pbn1','a','n'],['#pbn2','b','n'],['#pbn3','c','n'],['#pbd1a','a','d1'],['#pbd1b','a','d2'],['#pbd2a','b','d1'],['#pbd2b','b','d2'],['#pbd3a','c','d1'],['#pbd3b','c','d2']]){const e=$(q);if(e&&document.activeElement!==e&&e.value!==Q[k][f])e.value=Q[k][f]}}
 let PITS=0;function pitSave(){const Q=pit();Q.t=realNow();clearTimeout(PITS);PITS=setTimeout(()=>{if(db)db.doc('cfg/pit').set(Q).catch(()=>st('Could not save the pit board'))},120)}
 function pitMut(k,f){const Q=pit();f(Q[k]);pitSave();pitRender();pitNames()}
@@ -1544,10 +1546,17 @@ setInterval(()=>{lapUi();pitRenderSafe()},2000);
 
 
 let PAK='',PAO=0;
-function pitRace(){const t=TH;if(!t||!t.pa)return null;const ws=t.pk.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);if(!ws.length)return null;const n=now(),lead=t.pam*60000;
+function pitRace(any){const t=TH;if(!t||(!t.pa&&!any))return null;const ws=t.pk.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);if(!ws.length)return null;const n=now(),lead=t.pam*60000;
  for(const i of dedupe(all.filter(vis))){if(i.src!=='s'||!(i.b>i.a))continue;const nm=String(i.name||'').toLowerCase();if(!ws.some(w=>nm.includes(w))||/brief|meeting|parade|present|media|autograph|walk|check|prep|test|driver/.test(nm))continue;if(n>=i.a-lead&&n<i.b)return i}return null}
-function pitAuto(){const r=pitRace();if(r){const k=r.doc+'|'+r.id;if(PAK!==k){if(!$('#pit').hidden){PAK=k;PAO=0}else{pitOpen();if(!$('#pit').hidden){PAK=k;PAO=1}}}}else if(PAK){PAK='';if(PAO&&!$('#pit').hidden)pitClose();PAO=0}}
+function pitAuto(){pitNtCheck();const r=pitRace();if(r){const k=r.doc+'|'+r.id;if(PAK!==k){if(!$('#pit').hidden){PAK=k;PAO=0}else{pitOpen();if(!$('#pit').hidden){PAK=k;PAO=1}}}}else if(PAK){PAK='';if(PAO&&!$('#pit').hidden)pitClose();PAO=0}}
 setInterval(pitAuto,2000);
+var NTK='';
+function pitNtUi(){const e=$('#pbns');if(!e)return;e.textContent=typeof Notification==='undefined'?'This browser cannot show notifications. On a phone, keep the clock open instead.':({granted:'Notifications are allowed on this device. Tapping one brings this clock to the front. The clock tab needs to stay open (it can be behind other windows).',denied:'Notifications are blocked for this site. Allow them in the browser\u2019s site settings, then try again.',default:'Not allowed yet. Press the button to allow them. This is set per device.'})[Notification.permission]||''}
+function pitNtAsk(cb){if(typeof Notification==='undefined'){pitNtUi();return}let one=0;const d=()=>{if(one)return;one=1;pitNtUi();cb&&cb()};try{const r=Notification.requestPermission(d);if(r&&r.then)r.then(d)}catch(e){d()}}
+function pitNtShow(title,body,tag){if(typeof Notification==='undefined'||Notification.permission!=='granted')return false;try{const n=new Notification(title,{body,tag,requireInteraction:true,icon:(TH&&vimg(TH.logos&&TH.logos.tl))||undefined});n.onclick=()=>{try{window.focus()}catch(e){}n.close()};return true}catch(e){return false}}
+function pitNtCheck(){if(!P.nt){NTK='';return}const r=pitRace(true);if(!r){NTK='';return}const k=r.doc+'|'+r.id;if(NTK===k)return;NTK=k;if(!document.hidden&&document.hasFocus())return;const m=Math.round((r.a-now())/60000);pitNtShow(String(r.name||'Race').toUpperCase()+(m>0?' IN '+m+' MIN':' IS ON'),'Tap to bring the clock to the front','msr-race')}
+$('#pbnt').onchange=e=>{P.nt=e.target.checked;saveP();if(P.nt&&typeof Notification!=='undefined'&&Notification.permission==='default')pitNtAsk()};
+$('#pbnb').onclick=()=>pitNtAsk(()=>{if(!pitNtShow('MSR CLOCK TEST','If you can see this, race notifications work on this device. Tap to bring the clock forward.','msr-test'))st('Notifications are not allowed on this device')});
 $('#pbau').onchange=e=>{const v=e.target.checked;saveTh(t=>{t.pa=v})};$('#pbk').onchange=e=>{const v=e.target.value.trim().slice(0,80);saveTh(t=>{t.pk=v||'race, enduro'})};$('#pbm').onchange=e=>{const v=Math.min(30,Math.max(0,Math.round(+e.target.value||0)));saveTh(t=>{t.pam=v})};
 {const hl=document.createElement('div');hl.id='hlp';hl.hidden=true;hl.onclick=hlpClose;document.body.appendChild(hl);const ht=document.createElement('div');ht.id='hlpt';ht.hidden=true;ht.textContent='Tap anywhere, or press DETAILS again, to close';document.body.appendChild(ht)}
 $('#hb').onclick=e=>{e.stopPropagation();HLO?hlpClose():hlpOpen()};
